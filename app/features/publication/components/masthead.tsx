@@ -59,7 +59,8 @@ export function Masthead() {
       <div className="motto">
         <p>Written/Edited by students, for students</p>
         <p>
-          Student-led press based in KMLA (Korean Minjok Leadership Academy).
+          Built by Dongjae Ko (lead developer) with Jeongook Choi
+          (infrastructure advisor)
         </p>
       </div>
     </header>
