@@ -1,4 +1,5 @@
 const origin = "https://news.kmla.online";
+const siteName = "Minjok Herald";
 
 export function publicationMetadata({
   title,
@@ -14,10 +15,10 @@ export function publicationMetadata({
   article?: boolean;
 }) {
   return [
-    { title: `${title} · Minjok Herald` },
+    { title: title === siteName ? siteName : `${title} · ${siteName}` },
     { name: "description", content: description },
     { tagName: "link" as const, rel: "canonical", href: `${origin}${path}` },
-    { property: "og:site_name", content: "Minjok Herald" },
+    { property: "og:site_name", content: siteName },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: article ? "article" : "website" },

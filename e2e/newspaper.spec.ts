@@ -310,6 +310,7 @@ test("the archive button leads home while the reader is already in the archive",
   page,
 }) => {
   await page.goto("/");
+  await expect(page).toHaveTitle("Minjok Herald");
   const sections = page.getByRole("navigation", { name: "Story sections" });
   await sections.getByRole("link", { name: "Edition archive" }).click();
   await expect(page).toHaveURL(/\/editions$/);

@@ -38,7 +38,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export function meta() {
   return publicationMetadata({
-    title: "Student-led press at KMLA",
+    title: "Minjok Herald",
     description:
       "Written/Edited by students, for students. Read Minjok Herald stories and semester editions.",
     path: "/",
