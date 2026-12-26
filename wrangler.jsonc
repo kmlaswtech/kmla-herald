@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "herald-kmla",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  "observability": { "enabled": true },
+  // Poll votes. Add "database_id" after `wrangler d1 create herald-votes`.
+  "d1_databases": [
+    {
+      "binding": "VOTES",
+      "database_name": "herald-votes",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Files too large to deploy with the site, and uploads. Keys match site paths.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "herald-files" }],
+}

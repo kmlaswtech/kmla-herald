@@ -82,7 +82,8 @@ outside click or navigation. Without JavaScript the disclosure appears only on t
 app/root.tsx                      document, masthead, fonts and styles
 app/routes.ts                     every URL
 app/routes/                       thin loaders/actions, metadata and screen wiring
-app/shared/content.server.ts      content folder reads; invalid files are logged and skipped
+app/shared/content.server.ts      bundled content; invalid files are logged and skipped
+app/shared/stored-files.server.ts PDFs and large files from R2, with byte ranges
 app/shared/fields.ts              YAML/frontmatter field checks shared by parsers
 app/features/publication/
   components/                     front page, stories, editions, full-window reader
@@ -99,20 +100,25 @@ app/features/publication/
   components/display-menu.tsx     Display disclosure
 app/features/polls/
   model/poll.ts                   poll parsing, KST deadlines, visibility of totals, sidebar order
-  data/votes.server.ts            local vote file with serialized writes
+  data/votes.server.ts            votes and running totals in D1
   data/voter.server.ts            anonymous per-browser voter cookie
   data/request.server.ts          same-site form check, form fields, voter tokens
   components/poll-panel.tsx       current/past polls, archive, vote and results
+app/entry.server.tsx              streams HTML with web streams, as Workers require
+workers/app.ts                    Worker entry: R2 files, then React Router
+wrangler.jsonc                    Worker name, D1 and R2 bindings
+migrations/                       D1 schema
 app/styles/                       palette, layouts and poll styles
 content/                          Pages CMS content (see below)
 public/herald/                    permanent archive and artwork
-scripts/run.mjs                   dev/build/preview with .env.local and staged uploads
+scripts/run.mjs                   dev/build/preview with staged uploads and local D1/R2
 test/                             Vitest unit tests and content fixtures
 e2e/newspaper.spec.ts             public HTML, PDF, mobile, layout, voting and 404 flows
 ```
 
-Request → SSR route → content folder read (plus the vote file for polls) → HTML + metadata →
-optional hydration. PDFs are static files (later R2), never streamed through server code.
+Request → Cloudflare serves a deployed file if one matches → otherwise the Worker: R2 for
+`/herald/` and `/media/`, else SSR route → bundled content (plus D1 for polls) → HTML + metadata →
+optional hydration.
 
 ## Content
 
@@ -123,22 +129,26 @@ optional hydration. PDFs are static files (later R2), never streamed through ser
 | Polls             | `content/polls/<id>.yml`         | question, date, options (2–6), closes_at (KST `YYYY-MM-DD HH:mm`), closed, draft      |
 
 The file name is the story or poll URL id; an edition's id is `edition-<number>`, matching the
-archive, and an archived issue is never replaced. The server re-validates every file on read and
+archive, and an archived issue is never replaced. The server re-validates every file and
 logs and skips an invalid one. Story bodies are plain text; no HTML is rendered from content.
 
-Content is read from disk on each request. Pages CMS commits to this repository, so a deployment
-rebuilds on each save (about two minutes) rather than reading GitHub live. CI ignores pushes that
-change only `content/`.
+Workers have no disk, so `import.meta.glob` bundles the content folder into the Worker at build
+time and it is parsed once per Worker start. Pages CMS commits to this repository, so each save
+must rebuild and redeploy the site. CI ignores pushes that change only `content/`.
 
 ## Media
 
-Pages CMS uploads into `content/media/` and writes `/media/...` paths. Its documentation describes
-no direct R2 upload, so `.github/workflows/sync-media-to-r2.yml` copies `content/media/` to the
-bucket under `media/`. Until `HERALD_MEDIA_BASE_URL` is set the site serves uploads itself;
-once set, `/media/...` paths point at R2. R2 credentials live only in that workflow's secrets
-(not yet set), never in the server or `VITE_*`. Uploads also stay in Git history, so each 50 MB
-edition grows this repository; whether Pages CMS accepts 50 MB uploads is unverified. If it does
-not, PDFs need another upload path.
+Pages CMS uploads into `content/media/` and writes `/media/...` paths. Images are deployed with the
+site. PDFs and any file over 25 MiB are not: Cloudflare refuses larger site files, and it does not
+serve parts of a site file, which PDF viewers use to open a long document quickly. The build leaves
+them out and the Worker serves them from R2 at the same address, so links and the download button
+stay on one origin.
+
+Pages CMS documents no direct R2 upload, so `.github/workflows/sync-media-to-r2.yml` copies
+`content/media/` and the archive PDFs to the bucket; object keys equal site paths without the
+leading slash. R2 credentials live only in that workflow's secrets (not yet set). Uploads also stay
+in Git history, so each 50 MB edition grows this repository; whether Pages CMS accepts 50 MB uploads
+is unverified. If it does not, PDFs need another upload path.
 
 ## Polls
 
@@ -149,35 +159,39 @@ sets `closed`. The vote handler checks the deadline itself, so no timer or job i
 Choice text identifies stored votes, which `.pages.yml` warns editors about.
 
 Votes post to the front page's own action, so voting works without JavaScript and adds no URL.
-Every vote form passes the same-site check. Votes are kept in one JSON file (`HERALD_VOTES_FILE`,
-default ignored `.data/votes.json`) with writes serialized in the server process. This only suits a
-single server; hosting needs shared storage behind `votes.server.ts` (for example Cloudflare D1).
+Every vote form passes the same-site check. Votes are rows in D1 keyed by voter and poll, so one
+browser has one choice per poll. A second table keeps running totals, updated in the same
+transaction: D1 bills by rows read, and pages would otherwise read every vote ever cast.
 
 ## Local commands
 
 - `npm run dev`: development server on `http://127.0.0.1:5174`.
-- `npm run build`: `build/client` and `build/server`. `npm start`: the React Router server on
-  port 4174 (`HOST`/`PORT` override).
+- `npm run build`: `build/client` and `build/server`. `npm start`: the built Worker on port 4174.
+- Both servers run Cloudflare's local Workers runtime with D1 and R2 kept in ignored `.wrangler/`;
+  no account is needed. The first `npm start` copies the archive PDFs into local R2 (about 15 s).
 - `npm run check`: types, lint, formatting and unit tests. `npm run e2e`: builds and serves the
   real output against `test/fixtures/content/`; `E2E_BASE_URL` targets a running server instead.
 - Settings go in `.env.local` (template `.env.example`): `HERALD_CONTENT_DIR`,
-  `HERALD_MEDIA_BASE_URL`, `HERALD_VOTES_FILE`. None is required locally.
+  `HERALD_STATE_DIR`. Neither is required, and neither affects the deployed site.
 - `scripts/run.mjs` copies `content/media/` into ignored `public/media/` before dev/build; restart
   dev after pulling new uploads. The archive and staged uploads are excluded from Vite's watcher.
-- `@react-router/serve` is pinned to the router version; upgrade them together.
+- `react-router` and `@react-router/dev` are pinned to one version; upgrade them together.
+- `@cloudflare/vite-plugin` stays on 1.x: 2.x drops `wrangler.jsonc` for a new configuration file.
 
 ## Remaining work before launch
 
 - Connect this repository to Pages CMS (install its GitHub app on this repository only) and
   invite editors by email.
-- Create the R2 bucket and its public custom domain (the Cloudflare account that owns
-  `kmla.online` connects the domain), add the sync workflow's secrets and variables, and set
-  `HERALD_MEDIA_BASE_URL`. Check whether Pages CMS accepts 50 MB PDFs.
-- Choose hosting (Cloudflare Workers is the leading option: same account as R2, SSR support, D1
-  for votes). Hosting decides how content is bundled at build time and where votes are stored.
-- Replace the local vote file with shared storage before running more than one server process.
-- Add the rebuild-on-save trigger and the domain. Exclude preview deployments from indexing.
-  Agents do not deploy production.
+- In the Cloudflare account that owns `kmla.online`, create the D1 database `herald-votes` (put its
+  id in `wrangler.jsonc` as `database_id`) and the R2 bucket `herald-files`.
+- Add the sync workflow's secrets and variables and run it once, so the PDFs exist in R2. Check
+  whether Pages CMS accepts 50 MB PDFs.
+- Connect this repository to the Worker `herald-kmla` in Workers Builds: production branch
+  `main`, build `npm run build`, deploy `npm run deploy`. Its token needs D1 edit access for
+  migrations. Turn off builds for other branches: the deploy command always publishes.
+- Test on the `workers.dev` address, then attach `news.kmla.online` and turn `workers.dev` off so
+  only one address is indexed. Compare real CPU time with the plan's limit.
+- Agents do not deploy production.
 
 ## Permanent archive
 

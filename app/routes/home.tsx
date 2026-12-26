@@ -13,11 +13,7 @@ import {
 import { PollPanel } from "../features/polls/components/poll-panel";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const [front, polls] = await Promise.all([
-    getFrontPage(request),
-    getPolls(request),
-  ]);
-  return { ...front, polls };
+  return { ...getFrontPage(request), polls: await getPolls(request) };
 }
 
 // Voting posts back to the front page, so it works without JavaScript and adds no URL.

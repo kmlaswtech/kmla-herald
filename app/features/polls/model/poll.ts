@@ -20,8 +20,13 @@ export interface Poll {
   postedOn: string;
 }
 
-/** voter token hash → chosen option, for one poll. */
-export type Ballots = Record<string, string>;
+/** One poll's stored votes, as one reader's request needs them. */
+export interface Tally {
+  /** Choice text → votes. */
+  counts: Record<string, number>;
+  /** This reader's stored choice. */
+  choice?: string;
+}
 
 const koreaTime = /^(\d{4}-\d{2}-\d{2}) ([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -97,23 +102,16 @@ export interface PollView {
 }
 
 /** What one reader may see of a poll. Totals stay on the server until they may be shown. */
-export function pollView(
-  poll: Poll,
-  ballots: Ballots,
-  voter: string | null,
-  now: number,
-): PollView {
+export function pollView(poll: Poll, tally: Tally, now: number): PollView {
   const open = isPollOpen(poll, now);
-  const stored = voter ? ballots[voter] : undefined;
-  const choice = stored && poll.options.includes(stored) ? stored : null;
+  const choice =
+    tally.choice && poll.options.includes(tally.choice) ? tally.choice : null;
   let results: PollView["results"] = null;
   if (choice || !open) {
-    const counts = new Map(poll.options.map((label) => [label, 0]));
-    for (const option of Object.values(ballots)) {
-      const count = counts.get(option);
-      if (count !== undefined) counts.set(option, count + 1);
-    }
-    const options = [...counts].map(([label, votes]) => ({ label, votes }));
+    const options = poll.options.map((label) => ({
+      label,
+      votes: tally.counts[label] ?? 0,
+    }));
     results = {
       total: options.reduce((sum, option) => sum + option.votes, 0),
       options,

@@ -1,13 +1,22 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join, parse, resolve } from "node:path";
-
-/**
- * The Pages CMS content folder: `content/` in this repository, or `HERALD_CONTENT_DIR`
- * (tests point it at fixtures).
- */
-export function contentDir() {
-  return resolve(process.env.HERALD_CONTENT_DIR ?? "content");
-}
+// Workers have no disk, so content is bundled at build time and every save rebuilds the
+// site. `@content` is `content/`, or `HERALD_CONTENT_DIR` (see vite.config.ts).
+const collections = {
+  articles: import.meta.glob<string>("@content/articles/*.md", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+  editions: import.meta.glob<string>("@content/editions/*.{yml,yaml}", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+  polls: import.meta.glob<string>("@content/polls/*.{yml,yaml}", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+};
 
 export interface ContentEntry {
   /** File name without its extension; it becomes the item's URL id. */
@@ -16,29 +25,18 @@ export interface ContentEntry {
   text: string;
 }
 
-/** Every file with one of `extensions` in a collection folder; a missing folder is empty. */
-export async function readCollection(
-  folder: string,
-  extensions: string[],
-): Promise<ContentEntry[]> {
-  const dir = join(contentDir(), folder);
-  let names: string[];
-  try {
-    names = await readdir(dir);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
-  const files = names
-    .filter((name) => extensions.includes(parse(name).ext.toLowerCase()))
-    .sort();
-  return Promise.all(
-    files.map(async (name) => ({
-      stem: parse(name).name,
+/** Every content file in a collection folder; a missing folder is empty. */
+export function readCollection(
+  folder: keyof typeof collections,
+): ContentEntry[] {
+  return Object.entries(collections[folder]).map(([path, text]) => {
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    return {
+      stem: name.slice(0, name.lastIndexOf(".")),
       file: `${folder}/${name}`,
-      text: await readFile(join(dir, name), "utf8"),
-    })),
-  );
+      text,
+    };
+  });
 }
 
 /**

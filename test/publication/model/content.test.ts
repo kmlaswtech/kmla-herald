@@ -4,7 +4,6 @@ import {
   mergeEditions,
   parseArticle,
   parseEdition,
-  resolveMedia,
   sortArticles,
 } from "../../../app/features/publication/model/content";
 
@@ -146,26 +145,5 @@ describe("Pages CMS editions", () => {
       ["edition-72", "Changes"],
       ["edition-71", "Mainstream"],
     ]);
-  });
-});
-
-describe("media addresses", () => {
-  it("serves uploads from the site until an R2 address is configured", () => {
-    expect(resolveMedia("/media/a.jpg", undefined)).toBe("/media/a.jpg");
-  });
-
-  it("points uploads at the R2 public address once configured", () => {
-    expect(resolveMedia("/media/a.jpg", "https://media.example/")).toBe(
-      "https://media.example/media/a.jpg",
-    );
-  });
-
-  it("leaves the static archive and outside links alone", () => {
-    expect(resolveMedia("/herald/a.jpg", "https://media.example")).toBe(
-      "/herald/a.jpg",
-    );
-    expect(resolveMedia("https://x.example/a.jpg", "https://m.example")).toBe(
-      "https://x.example/a.jpg",
-    );
   });
 });

@@ -13,6 +13,7 @@ export default defineConfig([
     "build/**",
     "public/**",
     ".react-router/**",
+    ".wrangler/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",

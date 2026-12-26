@@ -36,12 +36,16 @@ http://127.0.0.1:5174 에서 열립니다. 설정은 모두 선택이며 `.env.e
 | `npm run check` | 타입, ESLint, Prettier, 단위 테스트                                          |
 | `npm run e2e`   | 빌드한 사이트를 띄워 예시 콘텐츠(`test/fixtures/content/`)로 브라우저 테스트 |
 | `npm run build` | `build/`에 서버·클라이언트 빌드                                              |
-| `npm start`     | 빌드한 서버 실행 (포트 4174)                                                 |
+| `npm start`     | 빌드한 사이트를 로컬 Workers 환경에서 실행 (포트 4174)                       |
 
-## R2 동기화
+## 배포
 
-`.github/workflows/sync-media-to-r2.yml`이 `content/media/`를 Cloudflare R2로 복사합니다.
-저장소 설정에 변수 `R2_BUCKET`, `R2_ACCOUNT_ID`와 비밀값 `R2_ACCESS_KEY_ID`,
+사이트는 Cloudflare Workers에서 돌아갑니다. 투표는 D1에, PDF는 R2에 저장합니다. 로컬에서는
+Cloudflare 계정 없이 같은 환경을 흉내 내어 돌립니다. 배포 전에 할 일은
+[docs/DESIGN.md](docs/DESIGN.md#remaining-work-before-launch)에 있습니다.
+
+`.github/workflows/sync-media-to-r2.yml`이 올린 파일과 과월호 PDF를 R2로 복사합니다. 저장소
+설정에 변수 `R2_BUCKET`(`herald-files`), `R2_ACCOUNT_ID`와 비밀값 `R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY`를 넣기 전까지는 실행되지 않습니다.
 
 아직 배포는 설정되어 있지 않습니다.

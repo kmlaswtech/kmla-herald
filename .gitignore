@@ -2,7 +2,7 @@ node_modules/
 /build/
 /.react-router/
 /public/media/
-/.data/
+/.wrangler/
 /test-results/
 /playwright-report/
 /blob-report/

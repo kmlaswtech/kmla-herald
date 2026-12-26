@@ -1,7 +1,7 @@
 # Minjok Herald
 
 The independent public newspaper at `news.kmla.online`: a React Router 8 framework app with
-server rendering, plus the Pages CMS content it publishes. The community site `kmla.online`
+server rendering on Cloudflare Workers, plus the Pages CMS content it publishes. The community site `kmla.online`
 lives in `kmlaswtech/kmla-online` and shares no runtime, accounts or database with this app.
 Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -32,24 +32,27 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   shown only on the front page. SSR reads the preference cookie, so HTML stays private/no-store.
 - The edition reader fills the viewport without the masthead and keeps native PDF open/download
   fallbacks, especially on mobile.
+- Content is bundled at build time (`app/shared/content.server.ts`); every save needs a rebuild.
+  Workers have no disk: server code must not use `node:fs` or read settings at request time.
 - Uploads are `/media/...` paths. `scripts/run.mjs` stages `content/media/` into ignored
-  `public/media/`; `HERALD_MEDIA_BASE_URL` (the R2 public origin) replaces that origin once set.
+  `public/media/`. PDFs and anything over 25 MiB are left out of the deployment and served from
+  R2 at the same address (`app/shared/stored-files.server.ts`), with byte ranges.
   R2 credentials belong only to the sync workflow's secrets, never the server or `VITE_*`.
 - Polls: anonymous, one vote per browser via the HttpOnly `herald-voter` cookie (`__Host-` over
   HTTPS); only the token's SHA-256 is stored. Votes may change until closing; `closes_at` is KST
   and checked by the vote handler; closed polls never reopen. Totals leave the server only after
   this browser voted or the poll closed. Every form goes through `requireSameSiteForm`.
-- `polls/data/votes.server.ts` keeps votes in one JSON file (`HERALD_VOTES_FILE`, default ignored
-  `.data/votes.json`). It suits a single server; hosting needs shared storage behind the same
-  functions.
+- Votes live in Cloudflare D1. `vote_totals` changes in the same batch as `votes`, so pages never
+  read every vote. Schema changes are new files in `migrations/`; never edit an applied one.
 
 ## Commands and checks
 
-- `npm run dev` (port 5174), `npm run build`, `npm start` (built server, port 4174).
+- `npm run dev` (port 5174), `npm run build`, `npm start` (built Worker, port 4174). All run in the
+  local Workers runtime with local D1 and R2; no Cloudflare account is needed.
 - Settings go in `.env.local` (template `.env.example`); all are optional locally.
 - `npm run check`: typegen, TypeScript, ESLint, Prettier and Vitest. `npm run e2e`: builds and
   serves the real output against `test/fixtures/content/`.
 - Bug fixes and new logic in `model/` or `data/` go test-first: watch the new Vitest test fail for
   the expected reason before the fix.
 - Unit tests live in `test/`, mirroring `app/features/`; Playwright tests in `e2e/`.
-- No deployment is configured. Never deploy production as an agent.
+- `npm run deploy` publishes to Cloudflare. Never run it, or any `--remote` command, as an agent.

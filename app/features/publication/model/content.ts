@@ -113,13 +113,3 @@ export function mergeEditions(
     ...published.filter((edition) => !archived.has(edition.id)),
   ].sort((a, b) => issueNumber(b) - issueNumber(a));
 }
-
-/**
- * Pages CMS writes uploads as `/media/...`. Until the R2 bucket's public address is set they
- * are served from the site itself; afterwards from R2, which the content repository's sync
- * workflow keeps under the same `media/` prefix.
- */
-export function resolveMedia(path: string, base: string | undefined) {
-  if (!base || !path.startsWith("/media/")) return path;
-  return `${base.replace(/\/+$/, "")}${path}`;
-}

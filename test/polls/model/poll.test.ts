@@ -91,19 +91,23 @@ describe("poll state", () => {
     expect(isPollOpen({ ...poll, closesAt: undefined }, after)).toBe(true);
   });
 
-  const ballots = { a: "Robotics", b: "Debate", c: "Debate", d: "Removed" };
+  const counts = { Robotics: 1, Debate: 2, Removed: 1 };
 
   it("hides the totals from a reader who has not voted on an open poll", () => {
-    expect(pollView(poll, ballots, "nobody", before)).toMatchObject({
+    expect(pollView(poll, { counts }, before)).toMatchObject({
       open: true,
       choice: null,
       results: null,
     });
-    expect(pollView(poll, ballots, null, before).results).toBeNull();
+    expect(
+      pollView(poll, { counts, choice: "Removed" }, before).results,
+    ).toBeNull();
   });
 
   it("shows totals and the reader's own choice once they have voted", () => {
-    expect(pollView(poll, ballots, "a", before)).toMatchObject({
+    expect(
+      pollView(poll, { counts, choice: "Robotics" }, before),
+    ).toMatchObject({
       choice: "Robotics",
       results: {
         total: 3,
@@ -116,7 +120,7 @@ describe("poll state", () => {
   });
 
   it("shows totals to everyone after closing and ignores votes for removed choices", () => {
-    expect(pollView(poll, ballots, null, after)).toMatchObject({
+    expect(pollView(poll, { counts }, after)).toMatchObject({
       open: false,
       results: { total: 3 },
     });
@@ -127,8 +131,7 @@ describe("sidebar arrangement", () => {
   const view = (id: string, postedOn: string, open: boolean) =>
     pollView(
       { ...poll, id, postedOn, closed: !open, closesAt: undefined },
-      {},
-      null,
+      { counts: {} },
       before,
     );
 
