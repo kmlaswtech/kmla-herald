@@ -47,13 +47,15 @@ export function Masthead() {
               {item}
             </Link>
           ))}
-          <Link
-            to="/editions"
-            className="archive-nav"
-            aria-current={pathname === "/editions" ? "page" : undefined}
-          >
-            Edition archive ↗
-          </Link>
+          {pathname === "/editions" ? (
+            <Link to="/" className="archive-nav">
+              ← Front page
+            </Link>
+          ) : (
+            <Link to="/editions" className="archive-nav">
+              Edition archive ↗
+            </Link>
+          )}
         </div>
       </nav>
       <div className="motto">

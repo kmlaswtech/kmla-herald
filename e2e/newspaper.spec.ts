@@ -303,3 +303,20 @@ test("the compact shelf opens all 24 permanent editions and a full-height reader
   expect(pdf.status()).toBe(206);
   expect((await pdf.body()).toString()).toBe("%PDF-");
 });
+
+test("the archive button leads home while the reader is already in the archive", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const sections = page.getByRole("navigation", { name: "Story sections" });
+  await sections.getByRole("link", { name: "Edition archive" }).click();
+  await expect(page).toHaveURL(/\/editions$/);
+  await expect(
+    sections.getByRole("link", { name: "Edition archive" }),
+  ).toHaveCount(0);
+  await sections.getByRole("link", { name: "Front page" }).click();
+  await expect(page.getByRole("heading", { name: "Front page" })).toBeVisible();
+  await expect(
+    sections.getByRole("link", { name: "Edition archive" }),
+  ).toBeVisible();
+});
