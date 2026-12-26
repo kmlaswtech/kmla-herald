@@ -172,17 +172,11 @@ h3 {
   padding: 30px 20px 24px;
   text-align: center;
 }
-.motto p:first-child {
+.motto p {
   font:
     italic 29px/1.3 "Newsreader Variable",
     Georgia,
     serif;
-}
-.motto p + p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 11px;
-  line-height: 1.6;
 }
 .page-content {
   max-width: 1320px;
@@ -681,11 +675,8 @@ figcaption {
   .motto {
     padding: 25px 20px 18px;
   }
-  .motto p:first-child {
+  .motto p {
     font-size: 25px;
-  }
-  .motto p + p {
-    font-size: 11px;
   }
   .page-content {
     padding: 0 20px 40px;

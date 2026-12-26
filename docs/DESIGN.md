@@ -43,8 +43,6 @@ password or editor screen on the site.
 The supplied `B · Blossom Press · After (hanji)-html.zip` is a visual reference, not executable
 code. Its paper, lilac/coral watercolor and blossom images are in `public/herald/brand/`; its
 export runtime, vendor React and simulated votes are not shipped. The supplied banner is kept.
-Under the motto, the masthead credits the site: Dongjae Ko (lead developer) with Jeongook Choi
-(infrastructure advisor, databases and storage).
 Newsreader, Figtree and Caveat Brush are self-hosted through pinned font packages (no Google
 Fonts request); their notices and OFL terms ship at `public/herald/brand/font-licenses.txt`.
 Cream, rose and green torn-paper button textures are nine-slice border images that keep their

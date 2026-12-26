@@ -58,10 +58,6 @@ export function Masthead() {
       </nav>
       <div className="motto">
         <p>Written/Edited by students, for students</p>
-        <p>
-          Built by Dongjae Ko (lead developer) with Jeongook Choi
-          (infrastructure advisor)
-        </p>
       </div>
     </header>
   );
