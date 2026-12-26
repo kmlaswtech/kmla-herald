@@ -662,86 +662,6 @@ figcaption {
     aspect-ratio: 1640/730;
   }
 }
-@media (max-width: 560px) {
-  .utility {
-    position: static;
-    padding: 12px 16px 0;
-  }
-  .section-nav > div {
-    padding: 9px 12px;
-  }
-  .motto {
-    padding: 25px 20px 18px;
-  }
-  .motto p {
-    font-size: 25px;
-  }
-  .page-content {
-    padding: 0 20px 40px;
-  }
-  .front-heading {
-    gap: 8px;
-  }
-  .classic .lead-story .story-copy::before {
-    right: 0;
-  }
-  .section-heading h1 {
-    font-size: 32px;
-  }
-  .front-stories {
-    grid-template-columns: 1fr 1fr;
-    gap: 25px 18px;
-  }
-  .lead-story {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-  .lead-story h2 {
-    font-size: 40px;
-  }
-  .story-card h2 {
-    font-size: 25px;
-  }
-  .lead-story h2 {
-    font-size: 40px;
-  }
-  .story-picture {
-    border-radius: 12px;
-  }
-  .story-card:not(.lead-story) .story-picture img {
-    aspect-ratio: 1.2;
-  }
-  .story-grid {
-    grid-template-columns: 1fr;
-  }
-  .publication-sidebar {
-    grid-template-columns: 1fr;
-  }
-  .featured-edition {
-    max-width: 220px;
-  }
-  .publication-footer {
-    flex-wrap: wrap;
-  }
-  .article-heading h1 {
-    font-size: 39px;
-  }
-  .article-deck {
-    font-size: 21px;
-  }
-  .article-body {
-    font-size: 21px;
-  }
-  .magazine {
-    grid-template-columns: 1fr;
-  }
-  .magazine .lead-story .story-picture img {
-    min-height: 430px;
-  }
-  .magazine .story-copy h2 {
-    font-size: 30px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -765,17 +685,9 @@ figcaption {
 .publication-footer {
   margin-inline: 0;
 }
-@media (max-width: 1050px) and (min-width: 561px) {
+@media (max-width: 1050px) and (min-width: 701px) {
   .front-stories.classic {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  }
-}
-@media (max-width: 560px) {
-  .front-stories.classic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .front-stories.classic .story-card:not(.lead-story) .story-deck {
-    display: none;
   }
 }
 .archive-heading {
@@ -871,24 +783,5 @@ figcaption {
     flex-direction: column;
     padding: 16px 20px;
     gap: 12px;
-  }
-}
-@media (max-width: 560px) {
-  .archive-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px 18px;
-  }
-  .archive-cover {
-    padding: 12px;
-  }
-  .archive-card .edition-title {
-    font-size: 22px;
-  }
-  .reader-actions {
-    gap: 8px;
-    width: 100%;
-  }
-  .reader-actions .button {
-    max-width: 100%;
   }
 }

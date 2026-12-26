@@ -30,7 +30,18 @@ export function EditionReader({ edition }: { edition: HeraldEdition }) {
           </a>
         </div>
       </header>
+      {/* Shown instead of the frame on phones; see styles/mobile.css. */}
+      <a
+        className="reader-cover"
+        href={edition.pdf}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Read the ${edition.issue} edition`}
+      >
+        <img src={edition.cover} width="400" height="560" alt="" />
+      </a>
       <iframe
+        loading="lazy"
         title={`${edition.issue} edition PDF`}
         src={`${edition.pdf}#view=FitH`}
       />

@@ -425,3 +425,76 @@ test("every season's banner is sharp on dense screens and light on ordinary ones
     await context.close();
   }
 });
+
+test.describe("on a phone", () => {
+  for (const width of [320, 390, 540]) {
+    test(`the whole section menu is in view at ${width}px and no page scrolls sideways`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of [
+        "/",
+        "/?layout=magazine",
+        "/?section=misc",
+        "/editions",
+        "/articles/beyond-the-classroom",
+      ]) {
+        await page.goto(path);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          path,
+        ).toBe(width);
+        const menu = page.locator(".section-nav > div");
+        expect(
+          await menu.evaluate((bar) => bar.scrollWidth - bar.clientWidth),
+          path,
+        ).toBe(0);
+        await expect(menu.getByRole("link")).toHaveCount(6);
+        for (const link of await menu.getByRole("link").all()) {
+          const box = (await link.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+        }
+      }
+    });
+  }
+
+  test("the lead story's headline is on the first screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const headline = await page.locator(".lead-story h2").boundingBox();
+    expect(headline!.y + headline!.height).toBeLessThan(844);
+  });
+
+  test("an edition shows its cover and opens the PDF without loading it first", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      baseURL,
+    });
+    const page = await context.newPage();
+    const pdfs: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes(".pdf")) pdfs.push(request.url());
+    });
+    await page.goto("/editions/edition-70");
+    await expect(page.locator("iframe")).toBeHidden();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+    const cover = page.getByRole("link", { name: "Read the 70th edition" });
+    await expect(cover).toBeVisible();
+    await expect(cover).toHaveAttribute("href", "/herald/70th-edition.pdf");
+    await expect(
+      page.getByRole("link", { name: "Download PDF" }),
+    ).toBeVisible();
+    // The page's load event, already past, would have waited for an eager frame.
+    expect(pdfs).toEqual([]);
+    await context.close();
+  });
+});

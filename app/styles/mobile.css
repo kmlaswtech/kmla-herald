@@ -1,0 +1,345 @@
+/* Phones only. Loaded last; nothing here applies above 700px. */
+
+.on-phone,
+.reader-cover {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .on-phone {
+    display: inline;
+  }
+  .on-desktop {
+    display: none;
+  }
+
+  /* Masthead: the buttons sit on the picture's empty sky instead of on a strip above it. */
+  .utility {
+    position: relative;
+    inset: auto;
+    padding: 10px 12px 0;
+    gap: 8px;
+  }
+  .banner-link {
+    margin-top: -14px;
+  }
+  .banner {
+    aspect-ratio: 1640 / 770;
+    object-position: 50% 0;
+  }
+  .banner,
+  .banner-motion {
+    mask-image: linear-gradient(transparent, black 44px);
+  }
+
+  .section-nav > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 6px;
+    padding: 8px 10px;
+    overflow: visible;
+  }
+  .section-nav a {
+    padding: 0;
+    font-size: 14px;
+  }
+  .section-nav .archive-nav {
+    margin: 0;
+  }
+  .motto {
+    padding: 14px 16px 10px;
+  }
+  .motto p {
+    font-size: clamp(16px, 5vw, 22px);
+  }
+
+  .page-content {
+    padding: 0 16px 36px;
+  }
+  .section-heading h1,
+  .section-heading h2 {
+    font-size: 28px;
+  }
+  .front-heading {
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* Front page: one large story, then compact rows. */
+  .front-stories,
+  .front-stories.classic {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .lead-story {
+    grid-row: auto;
+  }
+  .story-picture {
+    border-radius: 12px;
+  }
+  .story-copy {
+    padding-top: 12px;
+  }
+  .section-label {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  .lead-story .story-picture img {
+    aspect-ratio: 1.5;
+  }
+  .lead-story h2 {
+    font-size: clamp(28px, 8.4vw, 40px);
+  }
+  .lead-story .story-deck {
+    font-size: 18px;
+    margin-top: 8px;
+  }
+  .byline {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .classic .lead-story .story-copy::before {
+    right: 0;
+  }
+  .classic .story-card:not(.lead-story),
+  .story-grid .story-card {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .classic .story-card:not(.lead-story) {
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .classic .story-card:not(.lead-story) .story-picture img,
+  .story-grid .story-picture img {
+    aspect-ratio: 1;
+  }
+  .classic .story-card:not(.lead-story) .story-copy,
+  .story-grid .story-copy {
+    padding-top: 0;
+  }
+  .classic .story-card:not(.lead-story) h2,
+  .story-grid h2 {
+    font-size: 22px;
+    line-height: 1.12;
+  }
+  .front-stories.classic .story-card:not(.lead-story) .story-deck {
+    display: none;
+  }
+  .story-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .more-stories {
+    margin-top: 24px;
+    padding-top: 18px;
+  }
+  .more-stories .section-heading {
+    margin-bottom: 14px;
+  }
+
+  /* Magazine: the photograph shows, and only the words get a dark ground. */
+  .magazine .story-picture img,
+  .magazine .lead-story .story-picture img {
+    min-height: 0;
+    aspect-ratio: 1.25;
+  }
+  .magazine .lead-story .story-picture img {
+    aspect-ratio: 0.86;
+  }
+  .magazine .story-copy {
+    padding: 72px 18px 18px;
+    border-radius: 0 0 12px 12px;
+    background: linear-gradient(transparent, #10251ed9 72px, #10251ef2);
+  }
+  .magazine .story-copy h2 {
+    font-size: 26px;
+  }
+  .magazine .lead-story .story-copy h2 {
+    font-size: clamp(28px, 8.4vw, 40px);
+  }
+
+  .empty-state {
+    padding-block: 12px 20px;
+  }
+  .empty-state h2,
+  .error-page h1 {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  /* Latest edition: cover beside its title; past editions two by two. */
+  .publication-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 0;
+  }
+  .edition-shelf {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 18px;
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .edition-shelf > .section-heading,
+  .edition-shelf > .button,
+  .past-editions-heading,
+  .past-editions {
+    grid-column: 1 / -1;
+  }
+  .edition-shelf .section-heading {
+    margin-bottom: 12px;
+  }
+  .edition-shelf .section-heading h2,
+  .poll-panel .section-heading h2 {
+    font-size: 27px;
+  }
+  .featured-edition {
+    grid-row: 2 / span 3;
+    width: 100%;
+    margin: 2px 0 0;
+  }
+  .featured-edition + h3 {
+    margin-top: 10px;
+  }
+  .edition-shelf > .button {
+    margin-top: 16px;
+  }
+  .past-editions-heading {
+    margin-top: 20px;
+  }
+  .past-editions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+  .past-editions li + li {
+    border-top: 0;
+  }
+  .past-editions a {
+    padding: 8px 0;
+    gap: 10px;
+  }
+  .past-editions a > span[aria-hidden] {
+    display: none;
+  }
+  .poll-panel {
+    border-radius: 18px;
+  }
+  .poll-panel .section-heading {
+    padding: 18px;
+  }
+  .poll-panel-body {
+    padding: 14px 18px 20px;
+  }
+
+  .publication-footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 20px;
+    padding: 18px 16px 22px;
+  }
+  .publication-footer a:not(:first-child) {
+    padding-block: 10px;
+  }
+  .publication-footer p {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .publication-footer a[href^="/herald"] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .publication-footer a[href="/editions"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .article-page {
+    padding-top: 0;
+  }
+  .article-heading {
+    margin: 8px auto 20px;
+  }
+  .article-heading h1 {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+  .article-deck {
+    font-size: 19px;
+    margin-top: 12px;
+  }
+  .article-photo {
+    border-radius: 12px;
+  }
+  .article-body {
+    margin: 24px auto;
+    font-size: 19px;
+    line-height: 1.62;
+  }
+  .article-body p + p {
+    margin-top: 18px;
+  }
+
+  .archive-heading {
+    padding: 14px 0 22px;
+  }
+  .archive-heading h1 {
+    font-size: 36px;
+  }
+  .archive-heading > p:last-child {
+    margin-top: 8px;
+  }
+  .archive-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 22px 14px;
+  }
+  .archive-cover {
+    padding: 12px;
+  }
+  .archive-card h2 {
+    margin-top: 10px;
+  }
+  .archive-card .edition-title {
+    font-size: 20px;
+  }
+
+  .reader-toolbar {
+    padding: 8px 16px 14px;
+  }
+  .reader-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .reader-actions .button {
+    flex: 1 1 auto;
+  }
+}
+
+/* Wide enough for the whole menu on one line. */
+@media (min-width: 600px) and (max-width: 700px) {
+  .section-nav > div {
+    grid-template-columns: repeat(6, auto);
+  }
+}
+
+/* Phone browsers show an embedded PDF as one still page or not at all. The cover opens the
+   PDF in the phone's own viewer, and the hidden lazy frame never downloads it. */
+@media (max-width: 700px) and (pointer: coarse) {
+  .edition-reader iframe,
+  .reader-fallback {
+    display: none;
+  }
+  .reader-cover {
+    display: block;
+    width: min(72vw, 340px);
+    margin: 10px auto 36px;
+    transform: rotate(-1.2deg);
+  }
+  .reader-cover img {
+    width: 100%;
+    box-shadow: 3px 8px 22px #26352b40;
+  }
+}

@@ -24,6 +24,7 @@ import "@fontsource/caveat-brush";
 import "./styles/publication.css";
 import "./styles/seasons.css";
 import "./styles/polls.css";
+import "./styles/mobile.css";
 
 export function loader({ request }: Route.LoaderArgs) {
   return data(initialTheme(request), {

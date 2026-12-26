@@ -224,10 +224,3 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-@media (max-width: 700px) {
-  .utility {
-    position: static;
-    gap: 8px;
-    padding: 12px 16px 0;
-  }
-}
