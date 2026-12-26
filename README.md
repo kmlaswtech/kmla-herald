@@ -45,7 +45,7 @@ Cloudflare 계정 없이 같은 환경을 흉내 내어 돌립니다. 배포 전
 [docs/DESIGN.md](docs/DESIGN.md#remaining-work-before-launch)에 있습니다.
 
 `.github/workflows/sync-media-to-r2.yml`이 올린 파일과 과월호 PDF를 R2로 복사합니다. 저장소
-설정에 변수 `R2_BUCKET`(`herald-files`), `R2_ACCOUNT_ID`와 비밀값 `R2_ACCESS_KEY_ID`,
+설정에 변수 `R2_BUCKET`(`herald-kmla`), `R2_ACCOUNT_ID`와 비밀값 `R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY`를 넣기 전까지는 실행되지 않습니다.
 
 아직 배포는 설정되어 있지 않습니다.

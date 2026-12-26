@@ -144,6 +144,9 @@ serve parts of a site file, which PDF viewers use to open a long document quickl
 them out and the Worker serves them from R2 at the same address, so links and the download button
 stay on one origin.
 
+The D1 database `herald-votes` and the bucket `herald-kmla` are in the Cloudflare account that owns
+`kmla.online`.
+
 Pages CMS documents no direct R2 upload, so `.github/workflows/sync-media-to-r2.yml` copies
 `content/media/` and the archive PDFs to the bucket; object keys equal site paths without the
 leading slash. R2 credentials live only in that workflow's secrets (not yet set). Uploads also stay
@@ -182,8 +185,6 @@ transaction: D1 bills by rows read, and pages would otherwise read every vote ev
 
 - Connect this repository to Pages CMS (install its GitHub app on this repository only) and
   invite editors by email.
-- In the Cloudflare account that owns `kmla.online`, create the D1 database `herald-votes` (put its
-  id in `wrangler.jsonc` as `database_id`) and the R2 bucket `herald-files`.
 - Add the sync workflow's secrets and variables and run it once, so the PDFs exist in R2. Check
   whether Pages CMS accepts 50 MB PDFs.
 - Connect this repository to the Worker `herald-kmla` in Workers Builds: production branch
