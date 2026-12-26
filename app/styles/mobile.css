@@ -7,10 +7,7 @@
 
 @media (max-width: 700px) {
   .on-phone {
-    display: inline;
-  }
-  .on-desktop {
-    display: none;
+    display: inline-block;
   }
 
   /* Masthead: the buttons sit on the picture's empty sky instead of on a strip above it. */
@@ -29,22 +26,16 @@
   }
   .banner,
   .banner-motion {
-    mask-image: linear-gradient(transparent, black 44px);
+    mask-image: linear-gradient(
+      transparent,
+      black 44px,
+      black calc(100% - 32px),
+      transparent
+    );
   }
 
-  .section-nav > div {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px 6px;
-    padding: 8px 10px;
-    overflow: visible;
-  }
-  .section-nav a {
-    padding: 0;
-    font-size: 14px;
-  }
-  .section-nav .archive-nav {
-    margin: 0;
+  .section-nav {
+    display: none;
   }
   .motto {
     padding: 14px 16px 10px;
@@ -315,13 +306,6 @@
   }
   .reader-actions .button {
     flex: 1 1 auto;
-  }
-}
-
-/* Wide enough for the whole menu on one line. */
-@media (min-width: 600px) and (max-width: 700px) {
-  .section-nav > div {
-    grid-template-columns: repeat(6, auto);
   }
 }
 

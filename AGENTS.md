@@ -31,7 +31,7 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   Classic/Magazine controls live in the masthead Display disclosure; layout is a `?layout=` link
   shown only on the front page. SSR reads the preference cookie, so HTML stays private/no-store.
 - Phone styles (700px and narrower) live only in `app/styles/mobile.css`; keep desktop unchanged when
-  editing them. The section menu never scrolls sideways.
+  editing them. Phones have no section menu.
 - Banner animation covers the banner picture only, one season at a time, and must keep its Display
   switch, the reduced-motion default, the 30 fps cap and the pause while out of view.
 - The edition reader fills the viewport without the masthead and keeps native PDF open/download

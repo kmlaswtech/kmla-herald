@@ -4,6 +4,10 @@ import type { HeraldEdition } from "~/features/publication/model/types";
 export function EditionArchive({ editions }: { editions: HeraldEdition[] }) {
   return (
     <main id="content" className="page-content">
+      {/* Phones have no section menu to lead home. */}
+      <Link className="text-link on-phone" to="/">
+        ← Front page
+      </Link>
       <div className="archive-heading">
         <p className="section-label">Through the years</p>
         <h1>Edition archive</h1>

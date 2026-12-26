@@ -201,6 +201,8 @@ test("sections and both layouts remain readable on a narrow screen", async ({
       name: "The stories we carry beyond the classroom",
     }),
   ).toBeVisible();
+  // The section menu exists only on wider screens; its pages still open on phones.
+  await page.setViewportSize({ width: 1100, height: 844 });
   await page.getByRole("link", { name: "Editorial", exact: true }).click();
   await expect(
     page.getByRole("heading", {
@@ -209,6 +211,7 @@ test("sections and both layouts remain readable on a narrow screen", async ({
   ).toBeVisible();
   await expect(page.locator(".story-card")).toHaveCount(1);
   await page.getByRole("link", { name: "misc", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(
     page.getByRole("heading", { name: "No stories in this section yet." }),
   ).toBeVisible();
@@ -428,7 +431,7 @@ test("every season's banner is sharp on dense screens and light on ordinary ones
 
 test.describe("on a phone", () => {
   for (const width of [320, 390, 540]) {
-    test(`the whole section menu is in view at ${width}px and no page scrolls sideways`, async ({
+    test(`there is no section menu at ${width}px and no page scrolls sideways`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
@@ -444,21 +447,23 @@ test.describe("on a phone", () => {
           await page.evaluate(() => document.documentElement.scrollWidth),
           path,
         ).toBe(width);
-        const menu = page.locator(".section-nav > div");
-        expect(
-          await menu.evaluate((bar) => bar.scrollWidth - bar.clientWidth),
-          path,
-        ).toBe(0);
-        await expect(menu.getByRole("link")).toHaveCount(6);
-        for (const link of await menu.getByRole("link").all()) {
-          const box = (await link.boundingBox())!;
-          expect(box.x).toBeGreaterThanOrEqual(0);
-          expect(box.x + box.width).toBeLessThanOrEqual(width);
-          expect(box.height).toBeGreaterThanOrEqual(44);
-        }
+        await expect(page.locator(".section-nav"), path).toBeHidden();
       }
     });
   }
+
+  test("the archive is reachable from the front page and leads back home", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("link", { name: "View all editions" }).click();
+    await expect(page).toHaveURL(/\/editions$/);
+    await page.getByRole("link", { name: "← Front page" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Front page" }),
+    ).toBeVisible();
+  });
 
   test("the lead story's headline is on the first screen", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

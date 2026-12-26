@@ -57,8 +57,7 @@ export function Masthead() {
             </Link>
           ) : (
             <Link to="/editions" className="archive-nav">
-              <span className="on-desktop">Edition archive ↗</span>
-              <span className="on-phone">Archive ↗</span>
+              Edition archive ↗
             </Link>
           )}
         </div>

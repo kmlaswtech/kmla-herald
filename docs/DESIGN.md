@@ -56,10 +56,11 @@ metadata on the server. The sidebar features the latest edition and four compact
 viewport and keeps new-tab/download fallbacks.
 
 Phones (700px and narrower) have their own layout in `app/styles/mobile.css`, loaded last; desktop
-rules never depend on it. The whole section menu stays in view without sideways scrolling, the
-front page shows one large story followed by compact rows, and past editions sit two by two. On
-touch phones the PDF route shows the cover as a link to the PDF instead of the embedded viewer,
-which phone browsers render poorly; the hidden viewer is lazy, so it downloads nothing.
+rules never depend on it. There is no section menu: the shelf and footer lead to the archive, and
+the archive and articles link back to the front page. The front page shows one large story followed
+by compact rows, and past editions sit two by two. On touch phones the PDF route shows the cover as
+a link to the PDF instead of the embedded viewer, which phone browsers render poorly; the hidden
+viewer is lazy, so it downloads nothing.
 
 ### Seasons
 
