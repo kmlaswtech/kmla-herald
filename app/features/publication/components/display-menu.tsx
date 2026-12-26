@@ -1,5 +1,6 @@
 import { Link, useLocation, useSearchParams } from "react-router";
 import { useDismissableDetails } from "../../../shared/use-dismissable-details";
+import { MotionSwitch } from "./motion-switch";
 import { SeasonSelector } from "./season-selector";
 
 const layouts = [
@@ -40,6 +41,7 @@ export function DisplayMenu() {
       </summary>
       <div className="display-panel">
         <SeasonSelector />
+        <MotionSwitch />
         {onFrontPage && (
           <div className="layout-choice" role="group" aria-label="Layout">
             <span className="display-label" aria-hidden="true">

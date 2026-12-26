@@ -5,7 +5,6 @@
   --button-selected: url("/herald/brand/button-rose.png");
   --button-primary: url("/herald/brand/button-green.png");
   --selected-ink: #fff8f0;
-  --sprig: url("/herald/brand/blossom.jpg");
 }
 
 :root[data-season="summer"] {
@@ -22,7 +21,6 @@
   --button-selected: url("/herald/themes/summer/selected.png");
   --button-primary: url("/herald/themes/summer/primary.png");
   --selected-ink: #fff;
-  --sprig: url("/herald/themes/summer/sprig.jpg");
 }
 
 :root[data-season="autumn"] {
@@ -39,7 +37,6 @@
   --button-selected: url("/herald/themes/autumn/selected.png");
   --button-primary: url("/herald/themes/autumn/primary.png");
   --selected-ink: #2c1a12;
-  --sprig: url("/herald/themes/autumn/sprig.jpg");
 }
 
 :root[data-season="winter"] {
@@ -56,15 +53,6 @@
   --button-selected: url("/herald/themes/winter/selected.png");
   --button-primary: url("/herald/themes/winter/primary.png");
   --selected-ink: #fff;
-  --sprig: url("/herald/themes/winter/sprig.jpg");
-}
-
-.season-sprig {
-  width: 120px;
-  height: 42px;
-  background: var(--sprig) center / cover;
-  mix-blend-mode: multiply;
-  margin-right: auto;
 }
 
 .display-menu {
@@ -104,6 +92,53 @@
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.motion-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.motion-control button {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+.motion-control button::before {
+  /* Finger-sized target around the drawn switch. */
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.motion-control button::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s;
+}
+.motion-control button[aria-checked="true"] {
+  border-color: var(--action);
+  background: var(--action);
+}
+.motion-control button[aria-checked="true"]::after {
+  background: var(--action-foreground);
+  transform: translateX(20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-control button::after {
+    transition: none;
+  }
 }
 .layout-choice {
   display: grid;

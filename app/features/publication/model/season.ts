@@ -1,6 +1,8 @@
 export const seasons = ["spring", "summer", "autumn", "winter"] as const;
 export type Season = (typeof seasons)[number];
 export type SeasonPreference = "auto" | Season;
+/** `auto` follows the device's reduced-motion setting. */
+export type MotionPreference = "auto" | "on" | "off";
 
 export function seasonInKorea(date: Date): Season {
   const month = Number(

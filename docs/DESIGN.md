@@ -69,8 +69,20 @@ renders the chosen season on the first response, so HTML and root loader data ar
 Without JavaScript the server-chosen theme still applies and the slider is hidden. PDFs keep
 their original artwork.
 
+Each banner ships as the supplied 1640px original plus `banner-1640.webp` and
+`banner-3280.webp`, and the browser downloads one of the two for its screen. The 3280px file is an
+edge-preserving 2x enlargement of the original, not new detail; replace it if a larger export of
+the artwork turns up.
+
+Petals (spring), loose grass (summer), leaves (autumn) or snow (winter) drift across the banner
+picture only, never the page. They are vector drawings painted once at the screen's resolution
+and copied onto one canvas at no more than 30 frames a second, 10–80 pieces by width. Drawing stops
+while the banner is out of view or the tab is hidden. The **Banner animation** switch persists in
+the host-only `herald-motion-v1` cookie (`on` or `off`, 400 days); with nothing saved, the banner
+moves unless the device asks for reduced motion. Without JavaScript the banner is still.
+
 The masthead's top-right **Display** button is a native `<details>` disclosure holding the season
-slider and, on the front page only, the Classic/Magazine choice. Layout stays a `?layout=` link
+slider, the **Banner animation** switch and, on the front page only, the Classic/Magazine choice. Layout stays a `?layout=` link
 that keeps the current section. Scripting adds closing on Escape (focus returns to the button),
 outside click or navigation. Without JavaScript the disclosure appears only on the front page.
 

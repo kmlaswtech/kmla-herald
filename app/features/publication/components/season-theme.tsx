@@ -1,7 +1,17 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { saveSeasonPreference } from "../data/theme-preference";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  saveMotionPreference,
+  saveSeasonPreference,
+} from "../data/theme-preference";
 import {
   seasonInKorea,
+  type MotionPreference,
   type Season,
   type SeasonPreference,
 } from "../model/season";
@@ -13,12 +23,39 @@ const seasonArtwork: Record<Season, { banner: string; paper: string }> = {
   winter: { banner: "/herald/themes/winter/banner.jpg", paper: "#f3f5f6" },
 };
 
+const reducedMotion = "(prefers-reduced-motion: reduce)";
+
+function watchReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(reducedMotion);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    watchReducedMotion,
+    () => window.matchMedia(reducedMotion).matches,
+    () => false,
+  );
+}
+
+/** The same artwork at one and two pixels per original pixel; the browser picks one. */
+function bannerSizes(original: string) {
+  const base = original.replace(/\.\w+$/, "");
+  return [1640, 3280]
+    .map((width) => `${base}-${width}.webp ${width}w`)
+    .join(", ");
+}
+
 export function useSeasonState(initial: {
   preference: SeasonPreference;
+  motion: MotionPreference;
   now: number;
 }) {
   const [preference, setPreference] = useState(initial.preference);
   const [now, setNow] = useState(initial.now);
+  const [motion, setMotion] = useState(initial.motion);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (preference !== "auto") {
@@ -53,10 +90,16 @@ export function useSeasonState(initial: {
     preference,
     season,
     ...seasonArtwork[season],
+    bannerSizes: bannerSizes(seasonArtwork[season].banner),
     choose: (next: SeasonPreference) => {
       setPreference(next);
       setNow(Date.now());
       saveSeasonPreference(next);
+    },
+    moving: motion === "auto" ? !reduced : motion === "on",
+    chooseMotion: (next: MotionPreference) => {
+      setMotion(next);
+      saveMotionPreference(next);
     },
   };
 }

@@ -1,10 +1,11 @@
 import { Link, useLocation, useSearchParams } from "react-router";
 import { heraldCategories } from "~/features/publication/model/types";
+import { BannerMotion } from "./banner-motion";
 import { DisplayMenu } from "./display-menu";
 import { useSeasonTheme } from "./season-theme";
 
 export function Masthead() {
-  const { banner, season } = useSeasonTheme();
+  const { banner, bannerSizes, season, moving } = useSeasonTheme();
   const [params] = useSearchParams();
   const section = params.get("section");
   const { pathname } = useLocation();
@@ -22,11 +23,14 @@ export function Masthead() {
         <img
           className="banner"
           src={banner}
+          srcSet={bannerSizes}
+          sizes="100vw"
           width="1640"
           height="840"
           alt={`Minjok Herald — ${season} illustration`}
           fetchPriority="high"
         />
+        {moving && <BannerMotion season={season} />}
       </Link>
       <nav className="section-nav" aria-label="Story sections">
         <div>

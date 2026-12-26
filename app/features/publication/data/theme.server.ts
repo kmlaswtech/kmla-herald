@@ -1,9 +1,11 @@
-import { readSeasonPreference } from "./theme-preference";
+import { readMotionPreference, readSeasonPreference } from "./theme-preference";
 
-/** The first response renders the reader's saved season; HTML varies with the cookie. */
+/** The first response renders the reader's saved choices; HTML varies with the cookies. */
 export function initialTheme(request: Request) {
+  const cookies = request.headers.get("Cookie");
   return {
-    preference: readSeasonPreference(request.headers.get("Cookie")),
+    preference: readSeasonPreference(cookies),
+    motion: readMotionPreference(cookies),
     now: Date.now(),
   };
 }

@@ -42,6 +42,8 @@ test("readers can slide between seasons and keep their choice on reload", async 
     .getByRole("link", { name: "Edition archive", exact: true })
     .first()
     .click();
+  // Arriving closes the menu, so open it only on the new page.
+  await expect(page).toHaveURL(/\/editions$/);
   await openDisplay(page);
   await expect(slider).toHaveValue("3");
   await page.getByRole("button", { name: "Auto", exact: true }).click();
@@ -319,4 +321,106 @@ test("the archive button leads home while the reader is already in the archive",
   await expect(
     sections.getByRole("link", { name: "Edition archive" }),
   ).toBeVisible();
+});
+
+/** Counts painted banner frames, so tests see movement rather than markup. */
+async function bannerFrames(page: Page) {
+  return page.evaluate(async () => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".banner-motion");
+    if (!canvas) return 0;
+    const seen = new Set<string>();
+    for (let sample = 0; sample < 4; sample++) {
+      seen.add(canvas.toDataURL());
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    return seen.size;
+  });
+}
+
+test("the banner moves until the reader turns it off, and the choice survives a reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const motion = page.getByRole("switch", { name: "Banner animation" });
+  await expect.poll(() => bannerFrames(page)).toBeGreaterThan(1);
+  // The movement covers the picture only, never the rest of the page.
+  const banner = await page.locator(".banner").boundingBox();
+  const canvas = await page.locator(".banner-motion").boundingBox();
+  expect(canvas).toEqual(banner);
+  await openDisplay(page);
+  await expect(motion).toHaveAttribute("aria-checked", "true");
+  await motion.click();
+  await expect(motion).toHaveAttribute("aria-checked", "false");
+  await expect(page.locator(".banner-motion")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".banner-motion")).toHaveCount(0);
+  await openDisplay(page);
+  await expect(motion).toHaveAttribute("aria-checked", "false");
+  await motion.click();
+  await expect.poll(() => bannerFrames(page)).toBeGreaterThan(1);
+});
+
+test("a device set to reduce motion starts with a still banner but may turn it on", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    reducedMotion: "reduce",
+    baseURL,
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  await openDisplay(page);
+  const motion = page.getByRole("switch", { name: "Banner animation" });
+  await expect(motion).toHaveAttribute("aria-checked", "false");
+  await expect(page.locator(".banner-motion")).toHaveCount(0);
+  await motion.click();
+  await expect.poll(() => bannerFrames(page)).toBeGreaterThan(1);
+  await context.close();
+});
+
+test("the banner stops drawing while it is scrolled out of view", async ({
+  page,
+}) => {
+  await page.goto("/editions");
+  await expect.poll(() => bannerFrames(page)).toBeGreaterThan(1);
+  await page.locator(".publication-footer").scrollIntoViewIfNeeded();
+  await expect.poll(() => bannerFrames(page)).toBe(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => bannerFrames(page)).toBeGreaterThan(1);
+});
+
+test("every season's banner is sharp on dense screens and light on ordinary ones", async ({
+  browser,
+  baseURL,
+}) => {
+  for (const [deviceScaleFactor, pixels] of [
+    [1, 1640],
+    [2, 3280],
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 800 },
+      deviceScaleFactor,
+      baseURL,
+    });
+    for (const season of ["spring", "summer", "autumn", "winter"]) {
+      await context.addCookies([
+        { name: "herald-season-v1", value: season, url: baseURL! },
+      ]);
+      const page = await context.newPage();
+      await page.goto("/editions");
+      const picture = await page
+        .locator(".banner")
+        .evaluate(async (image: HTMLImageElement) => {
+          await image.decode();
+          const file = await createImageBitmap(
+            await (await fetch(image.currentSrc)).blob(),
+          );
+          return { width: file.width, src: image.currentSrc };
+        });
+      expect(picture.width, picture.src).toBe(pixels);
+      await page.close();
+    }
+    await context.close();
+  }
 });

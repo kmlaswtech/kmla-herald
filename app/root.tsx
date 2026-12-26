@@ -38,7 +38,9 @@ export function headers() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const initial = useRouteLoaderData<typeof loader>("root");
-  const theme = useSeasonState(initial ?? { preference: "auto", now: 0 });
+  const theme = useSeasonState(
+    initial ?? { preference: "auto", motion: "auto", now: 0 },
+  );
   return (
     <SeasonThemeContext value={theme}>
       <html lang="en" data-season={theme.season}>
@@ -49,7 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <noscript>
             <style>
               {
-                ".season-control, .display-menu:not(.has-layout) { display: none; }"
+                ".season-control, .motion-control, .display-menu:not(.has-layout) { display: none; }"
               }
             </style>
           </noscript>

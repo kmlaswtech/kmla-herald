@@ -29,7 +29,6 @@ export function FrontPage({
         <div className="stories-column">
           <div className="section-heading front-heading">
             <h1>{section ?? "Front page"}</h1>
-            <span className="season-sprig" aria-hidden="true" />
           </div>
           {articles.length ? (
             <>
