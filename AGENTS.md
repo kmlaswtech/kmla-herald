@@ -38,6 +38,9 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   fallbacks, especially on mobile.
 - Content is bundled at build time (`app/shared/content.server.ts`); every save needs a rebuild.
   Workers have no disk: server code must not use `node:fs` or read settings at request time.
+- A story's text is written in Pages CMS, taken from an uploaded `.docx` (`scripts/word-files.ts`,
+  before the build) or shown as a PDF. All story HTML goes through `cleanStoryHtml`. Never publish
+  the original `.docx`.
 - Uploads are `/media/...` paths. `scripts/run.mjs` stages `content/media/` into ignored
   `public/media/`. PDFs and anything over 25 MiB are left out of the deployment and served from
   R2 at the same address (`app/shared/stored-files.server.ts`), with byte ranges.

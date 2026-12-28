@@ -39,12 +39,19 @@ export function parseArticle(
     throw new Error(`category must be one of ${heraldCategories.join(", ")}`);
   }
   const publishedOn = requiredDate(fields, "date");
+  const word = optionalText(fields, "word");
+  const pdf = optionalText(fields, "pdf");
+  if (!body.trim() && !word && !pdf) {
+    throw new Error("a story needs text, a Word file or a PDF");
+  }
   return {
     id,
     title: requiredText(fields, "title"),
     category: category as HeraldCategory,
     deck: requiredText(fields, "deck"),
     body: body.trim(),
+    word,
+    pdf,
     image: requiredText(fields, "image"),
     credit: optionalText(fields, "credit") ?? "",
     date: displayDate.format(new Date(`${publishedOn}T00:00:00Z`)),

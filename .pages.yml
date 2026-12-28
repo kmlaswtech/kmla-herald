@@ -6,7 +6,7 @@
 media:
   input: content/media
   output: /media
-  extensions: [jpg, jpeg, png, webp, pdf]
+  extensions: [jpg, jpeg, png, webp, pdf, docx]
   rename: safe
 
 content:
@@ -54,13 +54,26 @@ content:
         type: boolean
         default: false
       - name: body
-        label: Story text
+        label: "Option 1: write the story here"
         description: >-
-          Add photos by dropping them in. Select a photo and press ALT to write its caption.
+          Bold, italic, links and photos are in the toolbar. Drop a photo in, then press ALT on it
+          to write its caption.
         type: rich-text
         options:
           switcher: false
-        required: true
+      - name: word
+        label: "Option 2: upload a Word file"
+        description: >-
+          .docx only. Its text, links and photos become the story. Leave option 1 empty.
+        type: file
+        options:
+          extensions: [docx]
+      - name: pdf
+        label: "Option 3: upload a PDF"
+        description: Readers see the PDF's own pages.
+        type: file
+        options:
+          extensions: [pdf]
 
   - name: editions
     label: Semester editions

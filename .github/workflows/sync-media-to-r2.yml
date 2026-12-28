@@ -29,5 +29,5 @@ jobs:
           AWS_ENDPOINT_URL: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
           BUCKET: ${{ vars.R2_BUCKET }}
         run: |
-          aws s3 sync content/media "s3://$BUCKET/media" --exclude ".gitkeep"
+          aws s3 sync content/media "s3://$BUCKET/media" --exclude ".gitkeep" --exclude "*.docx" --exclude "*.DOCX"
           aws s3 sync public/herald "s3://$BUCKET/herald" --exclude "*" --include "*.pdf"

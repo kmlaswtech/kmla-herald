@@ -34,6 +34,24 @@ describe("Pages CMS stories", () => {
     });
   });
 
+  it("accepts a Word file or a PDF in place of written text", () => {
+    expect(
+      parseArticle(
+        "from-word",
+        story(`${complete}\nword: /media/story.docx\npdf: ""`, ""),
+      ),
+    ).toMatchObject({ body: "", word: "/media/story.docx", pdf: undefined });
+    expect(
+      parseArticle("from-pdf", story(`${complete}\npdf: /media/story.pdf`, "")),
+    ).toMatchObject({ body: "", word: undefined, pdf: "/media/story.pdf" });
+  });
+
+  it("rejects a story with nothing to read", () => {
+    expect(() => parseArticle("blank", story(complete, ""))).toThrow(
+      /text, a Word file or a PDF/,
+    );
+  });
+
   it("keeps drafts off the site", () => {
     expect(parseArticle("held", story(`${complete}\ndraft: true`))).toBeNull();
   });

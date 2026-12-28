@@ -31,10 +31,34 @@ export function ArticleReader({
           />
           {article.credit && <figcaption>{article.credit}</figcaption>}
         </figure>
-        <div
-          className="article-body"
-          dangerouslySetInnerHTML={{ __html: bodyHtml }}
-        />
+        {bodyHtml && (
+          <div
+            className="article-body"
+            dangerouslySetInnerHTML={{ __html: bodyHtml }}
+          />
+        )}
+        {article.pdf && (
+          <div className="story-pdf">
+            <div className="reader-actions">
+              <a
+                className="button primary"
+                href={article.pdf}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open PDF in new tab ↗
+              </a>
+              <a className="button" href={article.pdf} download>
+                Download PDF
+              </a>
+            </div>
+            <iframe
+              loading="lazy"
+              title={`${article.title} PDF`}
+              src={`${article.pdf}#view=FitH`}
+            />
+          </div>
+        )}
       </article>
     </main>
   );

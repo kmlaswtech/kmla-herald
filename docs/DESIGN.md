@@ -18,8 +18,10 @@ password or editor screen on the site.
 - Every save is a commit; Git history is the activity log, and deleted content can be recovered
   from it.
 - A story has a title, category (Feature/News/Editorial/misc), short deck, publication date,
-  cover photo, optional credit and a formatted body with links, photos, headings, lists and
-  quotes. Stories marked draft never appear.
+  cover photo, optional credit and its text. Editors choose how to supply the text: write it in
+  the visual editor (formatting, links, photos), upload a Word file (`.docx`), or upload a PDF that
+  readers see page by page. At least one is needed; if several are given they appear in that
+  order. Stories marked draft never appear.
 - The 24 archived editions are permanent and are not edited in Pages CMS. A new term edition is
   registered with its number, title, season, PDF and cover and listed with the archive in issue
   order. An existing issue number is never overwritten.
@@ -139,11 +141,11 @@ optional hydration.
 
 ## Content
 
-| Collection        | File                             | Fields                                                                                |
-| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
-| Stories           | `content/articles/<id>.md`       | title, category (Feature/News/Editorial/misc), deck, date, image, credit, draft, body |
-| Semester editions | `content/editions/edition-N.yml` | number, title, season, cover, pdf, pages                                              |
-| Polls             | `content/polls/<id>.yml`         | question, date, options (2–6), closes_at (KST `YYYY-MM-DD HH:mm`), closed, draft      |
+| Collection        | File                             | Fields                                                                                           |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Stories           | `content/articles/<id>.md`       | title, category (Feature/News/Editorial/misc), deck, date, image, credit, draft, body, word, pdf |
+| Semester editions | `content/editions/edition-N.yml` | number, title, season, cover, pdf, pages                                                         |
+| Polls             | `content/polls/<id>.yml`         | question, date, options (2–6), closes_at (KST `YYYY-MM-DD HH:mm`), closed, draft                 |
 
 The file name is the story or poll URL id; an edition's id is `edition-<number>`, matching the
 archive, and an archived issue is never replaced. The server re-validates every file and
@@ -154,6 +156,13 @@ Story bodies are the Markdown saved by the Pages CMS visual editor.
 allowlist of formatting tags; scripts, embeds, styles and unsafe links are dropped. A photo on its
 own line becomes a figure captioned with its ALT text, unless that is just the file name the editor
 fills in.
+
+`scripts/word-files.ts` converts uploaded Word files before each dev start and build, because
+Workers cannot: HTML goes to ignored `.generated/word/` and is bundled with the content, pictures go
+to `/media/word/<file hash>/`. The HTML passes the same allowlist. A line in Word's Title style is
+left out, and a Caption paragraph becomes the caption of the picture above it. The original
+`.docx` is neither deployed nor copied to R2, but it stays readable in this public repository. An
+unreadable file hides only its story.
 
 Workers have no disk, so `import.meta.glob` bundles the content folder into the Worker at build
 time and it is parsed once per Worker start. Pages CMS commits to this repository, so each save

@@ -531,3 +531,52 @@ test("a story shows its links, photos and headings without JavaScript", async ({
   await expect(story.getByText("Shelves on the second floor")).toBeVisible();
   await context.close();
 });
+
+test("a Word story reads like any other, and the original file stays private", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/articles/from-word");
+  const story = page.locator(".article-body");
+  await expect(story.getByText("워드로 쓴 기사입니다.")).toBeVisible();
+  await expect(story.getByRole("link", { name: "the school" })).toHaveAttribute(
+    "href",
+    "https://kmla.hs.kr",
+  );
+  const photo = story.getByRole("img", { name: "A person in a chair" });
+  await photo.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(story.getByText("An interview in progress")).toBeVisible();
+  expect((await request.get("/media/word-story.docx")).status()).toBe(404);
+});
+
+test("a PDF story shows its pages on a computer and a button on a phone", async ({
+  browser,
+  baseURL,
+  request,
+}) => {
+  for (const phone of [false, true]) {
+    const context = await browser.newContext({
+      baseURL,
+      isMobile: phone,
+      hasTouch: phone,
+      viewport: phone
+        ? { width: 390, height: 844 }
+        : { width: 1280, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto("/articles/from-pdf");
+    await expect(
+      page.getByRole("link", { name: "Open PDF in new tab" }),
+    ).toHaveAttribute("href", "/media/pdf-story.pdf");
+    await expect(page.locator("main iframe")).toBeVisible({ visible: !phone });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(phone ? 390 : 1280);
+    await context.close();
+  }
+  const pdf = await request.get("/media/pdf-story.pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});

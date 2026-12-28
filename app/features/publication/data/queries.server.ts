@@ -1,18 +1,25 @@
 import { archiveEditions } from "~/features/publication/content/editions";
 import { readFrontPageView } from "../model/front-page";
-import { parseEach, readCollection } from "../../../shared/content.server";
+import {
+  parseEach,
+  readCollection,
+  readWordFile,
+} from "../../../shared/content.server";
 import {
   mergeEditions,
   parseArticle,
   parseEdition,
   sortArticles,
 } from "../model/content";
-import { renderStoryBody } from "./story-body.server";
+import { cleanStoryHtml, renderStoryBody } from "./story-body.server";
 
 const articles = sortArticles(
-  parseEach(readCollection("articles"), (entry) =>
-    parseArticle(entry.stem, entry.text),
-  ),
+  parseEach(readCollection("articles"), (entry) => {
+    const article = parseArticle(entry.stem, entry.text);
+    // An unreadable Word file hides its story instead of publishing an empty one.
+    if (article?.word) readWordFile(article.word);
+    return article;
+  }),
 );
 const editions = mergeEditions(
   parseEach(readCollection("editions"), (entry) =>
@@ -39,7 +46,12 @@ export function getFrontPage(request: Request) {
 export function getArticle(slug: string) {
   const article = articles.find((item) => item.id === slug);
   if (!article) throw new Response("Article not found", { status: 404 });
-  return { article, bodyHtml: renderStoryBody(article.body) };
+  return {
+    article,
+    bodyHtml:
+      renderStoryBody(article.body) +
+      (article.word ? cleanStoryHtml(readWordFile(article.word)) : ""),
+  };
 }
 
 export function getEditions() {

@@ -5,6 +5,7 @@ import { cp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getPlatformProxy } from "wrangler";
+import { stageWordFiles } from "./word-files.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const command = process.argv[2];
@@ -48,9 +49,15 @@ if (command === "dev" || command === "build") {
   if (await stat(media).catch(() => null)) {
     await cp(media, staged, {
       recursive: true,
-      filter: (source) => !source.endsWith(".gitkeep"),
+      // Word originals can hold comments and author names; only their text is published.
+      filter: (source) => !/(?:\.gitkeep|\.docx)$/i.test(source),
     });
   }
+  await stageWordFiles(
+    media,
+    resolve(root, ".generated/word"),
+    join(staged, "word"),
+  );
 }
 
 const state = process.env.HERALD_STATE_DIR;

@@ -64,9 +64,14 @@ function figure({ href, text }: Tokens.Image) {
   }</figure>`;
 }
 
-/** Story text as safe HTML. Anything outside this list is dropped; its words stay. */
+/** The editor's text as safe HTML. */
 export function renderStoryBody(text: string) {
-  return sanitizeHtml(markdown.parse(text, { async: false }), {
+  return cleanStoryHtml(markdown.parse(text, { async: false }));
+}
+
+/** Anything outside this list is dropped; its words stay. */
+export function cleanStoryHtml(html: string) {
+  return sanitizeHtml(html, {
     allowedTags: [
       ...["p", "br", "hr", "h2", "h3", "h4", "blockquote", "ul", "ol", "li"],
       ...["strong", "b", "em", "i", "u", "s", "del", "sub", "sup", "code"],

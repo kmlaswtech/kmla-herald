@@ -18,6 +18,36 @@ const collections = {
   }),
 };
 
+// Uploaded Word files, converted by `scripts/word-files.ts` before the build.
+const wordFiles = new Map(
+  Object.entries(
+    import.meta.glob<string>("/.generated/word/**/*.html", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  ).map(([path, html]) => [
+    path
+      .replace(/^.*\/\.generated\/word\//, "/media/")
+      .replace(/\.html$/, "")
+      .normalize("NFC"),
+    html,
+  ]),
+);
+
+/** The unsanitized HTML of an uploaded Word file, by its `/media/...` address. */
+export function readWordFile(address: string) {
+  let path = address;
+  try {
+    path = decodeURI(address);
+  } catch {
+    // A literal % in the file name.
+  }
+  const html = wordFiles.get(path.normalize("NFC"));
+  if (html === undefined) throw new Error(`cannot read Word file ${address}`);
+  return html;
+}
+
 export interface ContentEntry {
   /** File name without its extension; it becomes the item's URL id. */
   stem: string;

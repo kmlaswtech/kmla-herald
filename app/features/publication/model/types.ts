@@ -20,6 +20,10 @@ export interface HeraldArticle {
   category: HeraldCategory;
   deck: string;
   body: string;
+  /** An uploaded Word file whose text follows the body. */
+  word?: string;
+  /** An uploaded PDF shown below the text. */
+  pdf?: string;
   image: string;
   credit: string;
   date: string;

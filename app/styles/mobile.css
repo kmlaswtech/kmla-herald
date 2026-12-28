@@ -312,6 +312,9 @@
     font-size: 20px;
   }
 
+  .story-pdf {
+    margin: 24px 0;
+  }
   .reader-toolbar {
     padding: 8px 16px 14px;
   }
@@ -328,6 +331,7 @@
    PDF in the phone's own viewer, and the hidden lazy frame never downloads it. */
 @media (max-width: 700px) and (pointer: coarse) {
   .edition-reader iframe,
+  .story-pdf iframe,
   .reader-fallback {
     display: none;
   }
