@@ -55,8 +55,11 @@ content:
         default: false
       - name: body
         label: Story text
-        description: Separate paragraphs with a blank line.
-        type: text
+        description: >-
+          Add photos by dropping them in. Select a photo and press ALT to write its caption.
+        type: rich-text
+        options:
+          switcher: false
         required: true
 
   - name: editions

@@ -270,8 +270,23 @@
     font-size: 19px;
     line-height: 1.62;
   }
-  .article-body p + p {
+  .article-body > * + * {
     margin-top: 18px;
+  }
+  .article-body > * + :is(h2, h3, h4) {
+    margin-top: 28px;
+  }
+  .article-body h2 {
+    font-size: 26px;
+  }
+  .article-body h3 {
+    font-size: 23px;
+  }
+  .article-body h4 {
+    font-size: 20px;
+  }
+  .article-body figure {
+    margin-block: 24px;
   }
 
   .archive-heading {

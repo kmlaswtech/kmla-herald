@@ -18,5 +18,10 @@ export function meta({ loaderData }: Route.MetaArgs) {
   });
 }
 export default function Article({ loaderData }: Route.ComponentProps) {
-  return <ArticleReader article={loaderData.article} />;
+  return (
+    <ArticleReader
+      article={loaderData.article}
+      bodyHtml={loaderData.bodyHtml}
+    />
+  );
 }

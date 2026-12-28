@@ -1,7 +1,14 @@
 import { Link } from "react-router";
 import type { HeraldArticle } from "~/features/publication/model/types";
 
-export function ArticleReader({ article }: { article: HeraldArticle }) {
+export function ArticleReader({
+  article,
+  bodyHtml,
+}: {
+  article: HeraldArticle;
+  /** Already sanitized by `data/story-body.server.ts`. */
+  bodyHtml: string;
+}) {
   return (
     <main id="content" className="page-content article-page">
       <Link className="text-link" to="/">
@@ -24,11 +31,10 @@ export function ArticleReader({ article }: { article: HeraldArticle }) {
           />
           {article.credit && <figcaption>{article.credit}</figcaption>}
         </figure>
-        <div className="article-body">
-          {article.body.split(/\r?\n\s*\r?\n/).map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </div>
+        <div
+          className="article-body"
+          dangerouslySetInnerHTML={{ __html: bodyHtml }}
+        />
       </article>
     </main>
   );

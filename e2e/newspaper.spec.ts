@@ -503,3 +503,31 @@ test.describe("on a phone", () => {
     await context.close();
   });
 });
+
+test("a story shows its links, photos and headings without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  await page.goto("/articles/between-pages");
+  const story = page.locator(".article-body");
+  await expect(
+    story.getByRole("heading", { name: "Where to start", level: 2 }),
+  ).toBeVisible();
+  await expect(
+    story.getByRole("link", { name: "school site" }),
+  ).toHaveAttribute("href", "https://kmla.hs.kr");
+  const photo = story.getByRole("figure").getByRole("img");
+  await photo.scrollIntoViewIfNeeded();
+  await expect(photo).toHaveJSProperty("complete", true);
+  const box = (await photo.boundingBox())!;
+  expect(box.width).toBeGreaterThan(200);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await expect(story.getByText("Shelves on the second floor")).toBeVisible();
+  await context.close();
+});

@@ -7,6 +7,7 @@ import {
   parseEdition,
   sortArticles,
 } from "../model/content";
+import { renderStoryBody } from "./story-body.server";
 
 const articles = sortArticles(
   parseEach(readCollection("articles"), (entry) =>
@@ -38,7 +39,7 @@ export function getFrontPage(request: Request) {
 export function getArticle(slug: string) {
   const article = articles.find((item) => item.id === slug);
   if (!article) throw new Response("Article not found", { status: 404 });
-  return { article };
+  return { article, bodyHtml: renderStoryBody(article.body) };
 }
 
 export function getEditions() {

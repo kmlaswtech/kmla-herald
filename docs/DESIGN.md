@@ -18,8 +18,8 @@ password or editor screen on the site.
 - Every save is a commit; Git history is the activity log, and deleted content can be recovered
   from it.
 - A story has a title, category (Feature/News/Editorial/misc), short deck, publication date,
-  cover photo, optional credit and a plain-text body (blank lines separate paragraphs). Stories
-  marked draft never appear.
+  cover photo, optional credit and a formatted body with links, photos, headings, lists and
+  quotes. Stories marked draft never appear.
 - The 24 archived editions are permanent and are not edited in Pages CMS. A new term edition is
   registered with its number, title, season, PDF and cover and listed with the archive in issue
   order. An existing issue number is never overwritten.
@@ -147,7 +147,13 @@ optional hydration.
 
 The file name is the story or poll URL id; an edition's id is `edition-<number>`, matching the
 archive, and an archived issue is never replaced. The server re-validates every file and
-logs and skips an invalid one. Story bodies are plain text; no HTML is rendered from content.
+logs and skips an invalid one.
+
+Story bodies are the Markdown saved by the Pages CMS visual editor.
+`app/features/publication/data/story-body.server.ts` converts them on the server and keeps only an
+allowlist of formatting tags; scripts, embeds, styles and unsafe links are dropped. A photo on its
+own line becomes a figure captioned with its ALT text, unless that is just the file name the editor
+fills in.
 
 Workers have no disk, so `import.meta.glob` bundles the content folder into the Worker at build
 time and it is parsed once per Worker start. Pages CMS commits to this repository, so each save
