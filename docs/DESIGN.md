@@ -45,10 +45,16 @@ password or editor screen on the site.
 Decided with the user on 2026-12-30.
 
 - One puzzle a day at `/games`, the same for every reader, changing at midnight Korea time. The
-  front page sidebar links to it below the polls.
+  front page sidebar shows today's board below the polls, with the reader's own numbers, and links
+  to the game.
 - Every day is meant to take four to six minutes; there is no easy or hard day.
-- Wrong numbers turn red at once and are counted. Readers can keep pencil notes, undo, pause and
-  share their time. There is no account and no leaderboard: times could be faked.
+- Readers get four hearts. A wrong number turns red at once and costs one, and undoing it does not
+  give the heart back. At the fourth the game ends and the missing answers are filled in; there is no
+  second try that day.
+- Readers can keep pencil notes, undo, pause and share their result.
+- A streak counts days played in a row, won or lost: the day's first number is enough. The best one is kept too. It shows on the front page,
+  beside the timer and in the result, and lasts until a whole day is missed. It belongs to one
+  browser. There is no account and no leaderboard: times could be faked.
 
 ## Appearance
 

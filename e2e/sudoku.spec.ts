@@ -21,10 +21,30 @@ test("readers can open, solve and share the daily sudoku", async ({ page }) => {
   await page.addInitScript(
     "navigator.clipboard.writeText = (text) => window.keepCopied(text)",
   );
-  await page.goto("/");
-  await page.getByRole("link", { name: "Play today’s puzzle" }).click();
-  await expect(page).toHaveURL(/\/games$/);
   const { puzzle, blanks } = today();
+  // Yesterday's streak of two is still alive.
+  const yesterday = new Date(Date.parse(puzzle.day) - 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  await page.goto("/");
+  await page.evaluate(
+    (day) =>
+      localStorage.setItem(
+        "herald-sudoku-streak-v1",
+        JSON.stringify({ day, count: 2, best: 6 }),
+      ),
+    yesterday,
+  );
+  await page.reload();
+  const card = page.getByRole("region", { name: "Daily Sudoku" });
+  const thumbnail = card.locator(".sudoku-cell");
+  await expect(thumbnail).toHaveText(
+    [...puzzle.givens].map((digit) => (digit === "0" ? "" : digit)),
+  );
+  await expect(card.getByLabel("2-day streak")).toBeVisible();
+  await card.getByRole("link", { name: "Play today’s puzzle" }).click();
+  await expect(page).toHaveURL(/\/games$/);
+  await expect(page.getByLabel("2-day streak")).toBeVisible();
 
   // One mistake with the on-screen buttons, then the rest with the keyboard.
   const [first, ...others] = blanks;
@@ -44,12 +64,55 @@ test("readers can open, solve and share the daily sudoku", async ({ page }) => {
   }
 
   await expect(page.getByRole("heading", { name: "Solved!" })).toBeFocused();
-  await expect(page.getByText("With 1 mistake.")).toBeVisible();
-  await page.getByRole("button", { name: "Share your time" }).click();
+  await expect(page.getByText("With 3 of 4 hearts left.")).toBeVisible();
+  await page.getByRole("button", { name: "Share your result" }).click();
   await expect(page.getByText("Copied. Paste it anywhere.")).toBeVisible();
-  expect(copied).toMatch(/Solved in \d+:\d\d with 1 mistake\n.*\/games$/);
+  expect(copied).toMatch(
+    /Solved in \d+:\d\d ❤️❤️❤️🤍\n3 days in a row\n.*\/games$/,
+  );
   await page.reload();
   await expect(page.getByRole("heading", { name: "Solved!" })).toBeVisible();
+  await expect(page.getByLabel("3-day streak")).toBeVisible();
+  await expect(page.getByRole("definition")).toHaveText(["3 days", "6 days"]);
+
+  // The front page shows the finished board.
+  await page.getByRole("link", { name: "← Front page" }).click();
+  await expect(thumbnail).toHaveText([...puzzle.solution]);
+  await expect(card.getByLabel("3-day streak")).toBeVisible();
+  await expect(card.getByRole("link", { name: "See your time" })).toBeVisible();
+});
+
+test("four wrong numbers end the game, and playing still counts for the streak", async ({
+  page,
+}) => {
+  await page.goto("/games");
+  const { puzzle, blanks } = today();
+  const hearts = page.locator(".sudoku-hearts");
+  await expect(hearts).toHaveText("4 of 4 hearts left");
+  await expect(page.getByLabel("0-day streak")).toBeVisible();
+  for (const [slip, index] of blanks.slice(0, 4).entries()) {
+    await cell(page, index).click();
+    await page.keyboard.press(String((Number(puzzle.solution[index]) % 9) + 1));
+    await expect(hearts).toHaveText(`${3 - slip} of 4 hearts left`);
+    await expect(page.getByLabel("1-day streak")).toBeVisible();
+  }
+  await expect(
+    page.getByRole("heading", { name: "Out of hearts" }),
+  ).toBeFocused();
+  await expect(page.locator(".is-revealed")).toHaveCount(blanks.length);
+  await expect(page.getByRole("group", { name: "Numbers" })).toHaveCount(0);
+
+  // No second try by reloading.
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Out of hearts" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "← Front page" }).click();
+  const card = page.getByRole("region", { name: "Daily Sudoku" });
+  await expect(card.getByLabel("1-day streak")).toBeVisible();
+  await expect(
+    card.getByRole("link", { name: "See the answers" }),
+  ).toBeVisible();
 });
 
 test("the sudoku keeps progress and notes, and pausing hides it", async ({

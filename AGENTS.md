@@ -52,8 +52,9 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
 - `/games` is the daily sudoku, the same for everyone from midnight Korea time. The browser builds
   it from the date alone, to spare the Worker's CPU limit, so any change to `sudoku/model/puzzle.ts`
   or `rating.ts` changes today's puzzle and drops saved progress. Every puzzle must be solvable
-  without guessing and be rated four to six minutes. Progress, times and streaks stay in the
-  browser. The board and its buttons fit one screen, phones included.
+  without guessing and be rated four to six minutes. Four wrong numbers end the game; playing at all
+  keeps the streak. Progress, times and streaks stay in the
+  browser, so the front page's board thumbnail is drawn there too, over an empty grid from the server. The board and its buttons fit one screen, phones included.
 - Votes live in Cloudflare D1. `vote_totals` changes in the same batch as `votes`, so pages never
   read every vote. Schema changes are new files in `migrations/`; never edit an applied one.
 

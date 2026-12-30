@@ -12,9 +12,14 @@ import {
 } from "../features/polls/data/request.server";
 import { PollPanel } from "../features/polls/components/poll-panel";
 import { SudokuCard } from "../features/sudoku/components/sudoku-card";
+import { koreaDay } from "../features/sudoku/model/puzzle";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  return { ...getFrontPage(request), polls: await getPolls(request) };
+  return {
+    ...getFrontPage(request),
+    polls: await getPolls(request),
+    day: koreaDay(new Date()),
+  };
 }
 
 // Voting posts back to the front page, so it works without JavaScript and adds no URL.
@@ -47,14 +52,14 @@ export function meta() {
 }
 
 export default function Home({ loaderData, actionData }: Route.ComponentProps) {
-  const { polls, ...front } = loaderData;
+  const { polls, day, ...front } = loaderData;
   return (
     <FrontPage
       {...front}
       panels={
         <>
           <PollPanel polls={polls} error={actionData?.pollError} />
-          <SudokuCard />
+          <SudokuCard day={day} />
         </>
       }
     />

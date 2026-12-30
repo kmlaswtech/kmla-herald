@@ -54,15 +54,16 @@ export function saveGame(puzzle: SudokuPuzzle, game: Game, seconds: number) {
 }
 
 export function loadStreak(): Streak | undefined {
-  const { day, count } = read(streakKey);
+  const { day, count, best } = read(streakKey);
   return typeof day === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(day) &&
     isCount(count)
-    ? { day, count }
+    ? { day, count, best: isCount(best) ? Math.max(best, count) : count }
     : undefined;
 }
 
-export function recordSolve(day: string): Streak {
+/** Taking part keeps the streak going, whether or not the puzzle gets solved. */
+export function recordPlay(day: string): Streak {
   const streak = nextStreak(loadStreak(), day);
   write(streakKey, streak);
   return streak;

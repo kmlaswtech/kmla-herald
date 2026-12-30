@@ -3,10 +3,12 @@ import { Link } from "react-router";
 /** The page around the board; also what shows while the puzzle is being made. */
 export function SudokuPage({
   day,
+  hearts,
   clock,
   children,
 }: {
   day?: string;
+  hearts?: React.ReactNode;
   clock?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -18,7 +20,13 @@ export function SudokuPage({
         </Link>
         <div className="sudoku-title">
           <h1>Daily Sudoku</h1>
-          {day && <p>{longDay(day)}</p>}
+          {day && (
+            <p>
+              <span className="sudoku-weekday">{weekday(day)}, </span>
+              {monthDay(day)}
+            </p>
+          )}
+          {hearts}
         </div>
         <div className="sudoku-clock">{clock}</div>
       </header>
@@ -44,11 +52,9 @@ export function SudokuLoading({ day }: { day?: string }) {
   );
 }
 
-export function longDay(day: string) {
-  return new Intl.DateTimeFormat("en", {
-    timeZone: "UTC",
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(day));
-}
+const dayText = (options: Intl.DateTimeFormatOptions) => (day: string) =>
+  new Intl.DateTimeFormat("en", { timeZone: "UTC", ...options }).format(
+    new Date(day),
+  );
+const weekday = dayText({ weekday: "long" });
+export const monthDay = dayText({ month: "long", day: "numeric" });

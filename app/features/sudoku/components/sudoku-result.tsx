@@ -1,34 +1,36 @@
 import { useEffect, useRef, useState } from "react";
-import { sudokuTime } from "../model/game";
-import { longDay } from "./sudoku-page";
+import { allHearts, sudokuTime } from "../model/game";
+import { monthDay } from "./sudoku-page";
+
+const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
 export function SudokuResult({
   day,
+  solved,
   seconds,
-  mistakes,
+  hearts,
   streak,
+  best,
   takeFocus,
 }: {
   day: string;
+  solved: boolean;
   seconds: number;
-  mistakes: number;
+  hearts: number;
   streak: number;
+  best: number;
   /** The number pad just disappeared, so focus moves here instead of being lost. */
   takeFocus: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [shared, setShared] = useState("");
-  const made =
-    mistakes === 0
-      ? "no mistakes"
-      : `${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}`;
 
   useEffect(() => {
     if (takeFocus) heading.current?.focus();
   }, [takeFocus]);
 
   const share = async () => {
-    const text = `Minjok Herald Daily Sudoku, ${longDay(day)}\nSolved in ${sudokuTime(seconds)} with ${made}\n${location.origin}/games`;
+    const text = `Minjok Herald Daily Sudoku, ${monthDay(day)}\n${solved ? "Solved in" : "Out of hearts after"} ${sudokuTime(seconds)} ${"❤️".repeat(hearts)}${"🤍".repeat(allHearts - hearts)}${streak > 1 ? `\n${days(streak)} in a row` : ""}\n${location.origin}/games`;
     try {
       // Phones have a share sheet; on computers copying is what people expect.
       if (matchMedia("(pointer: coarse)").matches && "share" in navigator) {
@@ -46,24 +48,36 @@ export function SudokuResult({
   return (
     <div className="sudoku-result">
       <h2 ref={heading} tabIndex={-1}>
-        Solved!
+        {solved ? "Solved!" : "Out of hearts"}
       </h2>
       <p className="sudoku-result-time">{sudokuTime(seconds)}</p>
       <p>
-        With {made}.{streak > 1 && ` You have solved ${streak} days in a row.`}
+        {solved
+          ? `With ${hearts} of ${allHearts} hearts left.`
+          : "The missing answers are filled in."}
       </p>
+      <dl className="sudoku-streaks">
+        <div>
+          <dt>Streak</dt>
+          <dd>{days(streak)}</dd>
+        </div>
+        <div>
+          <dt>Best streak</dt>
+          <dd>{days(best)}</dd>
+        </div>
+      </dl>
       <button
         type="button"
         className="button primary"
         onClick={() => void share()}
       >
-        Share your time
+        Share your result
       </button>
       <p className="small-note" role="status">
         {shared}
       </p>
       <p className="small-note">
-        The next puzzle arrives at midnight, Korea time.
+        Play the next puzzle after midnight, Korea time, to keep your streak.
       </p>
     </div>
   );

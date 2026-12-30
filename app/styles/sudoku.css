@@ -1,9 +1,12 @@
 /* The game drops the masthead so the board and its buttons fit on one screen. */
-.sudoku-page {
+.sudoku-page,
+.sudoku-card {
   /* The reader's own numbers, in pen; printed numbers stay in ink. */
   --pen: #1d5c9e;
   /* Always red: the summer accent is green. */
   --wrong: #b3261e;
+}
+.sudoku-page {
   --board: min(620px, 100vw - 64px, 100dvh - 150px);
   max-width: 1000px;
   min-height: 100dvh;
@@ -30,6 +33,23 @@
   color: var(--muted);
   font-size: 14px;
 }
+.sudoku-title .sudoku-hearts {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 5px;
+}
+.sudoku-hearts svg {
+  width: 19px;
+  fill: #cf2f3f;
+  stroke: #cf2f3f;
+  stroke-width: 1.8;
+  transition: fill 0.3s;
+}
+.sudoku-hearts .is-lost {
+  fill: transparent;
+  stroke: var(--muted);
+}
 .sudoku-clock {
   display: flex;
   align-items: center;
@@ -39,6 +59,27 @@
   font-size: 20px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.sudoku-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 12px;
+  font:
+    600 18px/1 "Figtree Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.sudoku-streak svg {
+  width: 15px;
+  fill: #d9480f;
+}
+.sudoku-streak.is-out {
+  color: var(--muted);
+}
+.sudoku-streak.is-out svg {
+  fill: currentColor;
+  opacity: 0.55;
 }
 .sudoku-pause {
   display: grid;
@@ -134,6 +175,11 @@
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+.sudoku-cell.is-revealed {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
 }
 .sudoku-cell.is-selected {
   background: color-mix(in srgb, var(--pen) 38%, transparent);
@@ -255,19 +301,45 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.sudoku-streaks {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 18px 0 0;
+}
+.sudoku-streaks dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.sudoku-streaks dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+}
 .sudoku-result .button {
   margin-top: 18px;
   cursor: pointer;
 }
 
 .sudoku-card {
+  --board: min(100%, 260px);
   margin-top: 28px;
   padding: 22px 20px 24px;
   border: 1px solid #4d5c5660;
   border-radius: 22px;
 }
 .sudoku-card .section-heading {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
+}
+.sudoku-card .sudoku-streak {
+  margin: 0;
+  color: var(--ink);
+}
+.sudoku-card .sudoku-board {
+  margin: 0 auto 14px;
+}
+.sudoku-card .sudoku-cell {
+  cursor: inherit;
 }
 .sudoku-card p {
   font-size: 14px;

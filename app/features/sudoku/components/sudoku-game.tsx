@@ -5,14 +5,13 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { loadGame, loadStreak, recordPlay, saveGame } from "../data/saved-game";
 import {
-  loadGame,
-  loadStreak,
-  recordSolve,
-  saveGame,
-} from "../data/saved-game";
-import {
+  allHearts,
+  currentStreak,
   digitsLeft,
+  heartsLeft,
+  isOver,
   isSolved,
   isWrong,
   notesOf,
@@ -24,6 +23,7 @@ import {
 } from "../model/game";
 import { koreaDay, type SudokuPuzzle } from "../model/puzzle";
 import { peers } from "../model/rating";
+import { StreakBadge } from "./streak-badge";
 import { SudokuPage } from "./sudoku-page";
 import { SudokuResult } from "./sudoku-result";
 
@@ -50,20 +50,22 @@ export function SudokuGame({
   const [selected, setSelected] = useState(() => puzzle.givens.indexOf("0"));
   const [noting, setNoting] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [justSolved, setJustSolved] = useState(false);
+  const [justEnded, setJustEnded] = useState(false);
   const board = useRef<HTMLDivElement>(null);
 
   const solved = isSolved(puzzle, game);
-  const playing = !solved && !paused;
+  const over = isOver(puzzle, game);
+  const hearts = heartsLeft(game);
+  const playing = !over && !paused;
 
   const move = (next: Move) => {
     if (!playing) return;
     const after = play(puzzle, game, next);
     setGame(after);
-    if (isSolved(puzzle, after)) {
-      setStreak(recordSolve(puzzle.day));
-      setJustSolved(true);
-    }
+    // The first number counts as taking part today.
+    if (next.type === "enter" && after !== game)
+      setStreak(recordPlay(puzzle.day));
+    if (isOver(puzzle, after)) setJustEnded(true);
   };
   const enter = (digit: number, asNote = noting) =>
     move({ type: asNote ? "note" : "enter", cell: selected, digit });
@@ -85,7 +87,7 @@ export function SudokuGame({
     const started = game.history.length > 0 || game.values.some(Boolean);
     if (
       !document.hidden &&
-      (solved || !started) &&
+      (over || !started) &&
       koreaDay(new Date()) !== puzzle.day
     )
       onNewDay();
@@ -134,15 +136,34 @@ export function SudokuGame({
   }, []);
 
   const left = digitsLeft(puzzle, game);
+  const days = currentStreak(streak, puzzle.day);
   return (
     <SudokuPage
       day={puzzle.day}
+      hearts={
+        <p className="sudoku-hearts" role="status">
+          {Array.from({ length: allHearts }, (_, heart) => (
+            <svg
+              key={heart}
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={heart < hearts ? undefined : "is-lost"}
+            >
+              <path d="M12 20.5C6 16 3 12.7 3 9a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2c0 3.7-3 7-9 11.5z" />
+            </svg>
+          ))}
+          <span className="visually-hidden">
+            {hearts} of {allHearts} hearts left
+          </span>
+        </p>
+      }
       clock={
         <>
+          <StreakBadge days={days} />
           <span role="timer" aria-label="Your time">
             {sudokuTime(seconds)}
           </span>
-          {!solved && (
+          {!over && (
             <button
               type="button"
               className="sudoku-pause"
@@ -176,18 +197,21 @@ export function SudokuGame({
           ref={board}
           puzzle={puzzle}
           game={game}
-          selected={solved ? null : selected}
+          selected={over ? null : selected}
+          over={over}
           onSelect={setSelected}
         />
       )}
       <div className="sudoku-side">
-        {solved ? (
+        {over ? (
           <SudokuResult
             day={puzzle.day}
             seconds={seconds}
-            mistakes={game.mistakes}
-            streak={streak?.day === puzzle.day ? streak.count : 1}
-            takeFocus={justSolved}
+            solved={solved}
+            hearts={hearts}
+            streak={days}
+            best={streak?.best ?? days}
+            takeFocus={justEnded}
           />
         ) : (
           <>
@@ -236,7 +260,7 @@ export function SudokuGame({
               </button>
             </div>
             <p className="small-note sudoku-help">
-              Pick a square, then a number. Wrong numbers turn red.
+              Pick a square, then a number. Each wrong number costs a heart.
               <span>
                 The small number on a button is how many are left to place.
               </span>
@@ -257,13 +281,15 @@ function SudokuBoard({
   puzzle,
   game,
   selected,
+  over,
   onSelect,
 }: {
   ref: RefObject<HTMLDivElement | null>;
   puzzle: SudokuPuzzle;
   game: Game;
-  /** Null once the puzzle is solved. */
+  /** Null once the game is over. */
   selected: number | null;
+  over: boolean;
   onSelect: (cell: number) => void;
 }) {
   const picked = selected === null ? 0 : shownDigit(puzzle, game, selected);
@@ -273,14 +299,18 @@ function SudokuBoard({
         <div role="row" className="sudoku-row" key={row}>
           {Array.from({ length: 9 }, (_, column) => {
             const cell = row * 9 + column;
-            const digit = shownDigit(puzzle, game, cell);
-            const wrong = isWrong(puzzle, game, cell);
+            const answer = Number(puzzle.solution[cell]);
+            // Once the hearts are gone, the missing answers are filled in.
+            const revealed = over && shownDigit(puzzle, game, cell) !== answer;
+            const digit = revealed ? answer : shownDigit(puzzle, game, cell);
+            const wrong = !revealed && isWrong(puzzle, game, cell);
             const notes = digit ? [] : notesOf(game, cell);
             const printed = puzzle.givens[cell] !== "0";
             const classes = [
               "sudoku-cell",
               printed ? "is-printed" : "",
               wrong ? "is-wrong" : "",
+              revealed ? "is-revealed" : "",
               cell === selected
                 ? "is-selected"
                 : digit && digit === picked
@@ -290,7 +320,7 @@ function SudokuBoard({
                     : "",
             ];
             const content = digit
-              ? `${digit}${printed ? ", printed" : wrong ? ", wrong" : ""}`
+              ? `${digit}${printed ? ", printed" : wrong ? ", wrong" : revealed ? ", answer" : ""}`
               : notes.length
                 ? `notes ${notes.join(" ")}`
                 : "empty";

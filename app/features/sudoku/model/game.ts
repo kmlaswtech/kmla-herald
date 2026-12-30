@@ -17,8 +17,11 @@ export type Move =
   | { type: "undo" };
 
 export interface Streak {
+  /** The latest puzzle day played, won or lost. */
   day: string;
+  /** Days played in a row up to that day. */
   count: number;
+  best: number;
 }
 
 const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -51,6 +54,17 @@ export function notesOf(game: Board, cell: number) {
   return digits.filter((digit) => game.notes[cell] & (1 << digit));
 }
 
+/** Each wrong number costs one. Undoing it does not give the heart back. */
+export const allHearts = 4;
+
+export function heartsLeft(game: Game) {
+  return Math.max(0, allHearts - game.mistakes);
+}
+
+export function isOver(puzzle: SudokuPuzzle, game: Game) {
+  return isSolved(puzzle, game) || heartsLeft(game) === 0;
+}
+
 /** How many of each number are still to be placed; index 0 is unused. */
 export function digitsLeft(puzzle: SudokuPuzzle, game: Board) {
   const left = [0, 9, 9, 9, 9, 9, 9, 9, 9, 9];
@@ -63,7 +77,7 @@ export function digitsLeft(puzzle: SudokuPuzzle, game: Board) {
 
 /** Returns the same object when a move changes nothing. */
 export function play(puzzle: SudokuPuzzle, game: Game, move: Move): Game {
-  if (isSolved(puzzle, game)) return game;
+  if (isOver(puzzle, game)) return game;
   if (move.type === "undo") {
     const previous = game.history.at(-1);
     return previous
@@ -104,11 +118,21 @@ export function play(puzzle: SudokuPuzzle, game: Game, move: Move): Game {
 }
 
 export function nextStreak(previous: Streak | undefined, day: string): Streak {
-  if (previous?.day === day) return previous;
-  const yesterday = new Date(Date.parse(day) - 24 * 60 * 60 * 1000)
+  // Days compare as text. Yesterday's puzzle may still be open in another tab.
+  if (previous && previous.day >= day) return previous;
+  const count = previous?.day === dayBefore(day) ? previous.count + 1 : 1;
+  return { day, count, best: Math.max(count, previous?.best ?? 0) };
+}
+
+/** Days in a row as of today; a streak survives until today's puzzle has also been missed. */
+export function currentStreak(streak: Streak | undefined, today: string) {
+  return streak && streak.day >= dayBefore(today) ? streak.count : 0;
+}
+
+function dayBefore(day: string) {
+  return new Date(Date.parse(day) - 24 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 10);
-  return { day, count: previous?.day === yesterday ? previous.count + 1 : 1 };
 }
 
 export function sudokuTime(seconds: number) {

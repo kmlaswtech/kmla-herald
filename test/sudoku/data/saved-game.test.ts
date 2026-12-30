@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   loadGame,
   loadStreak,
-  recordSolve,
+  recordPlay,
   saveGame,
 } from "../../../app/features/sudoku/data/saved-game";
 import { newGame, play } from "../../../app/features/sudoku/model/game";
@@ -61,12 +61,23 @@ describe("the game kept in this browser", () => {
     });
     expect(() => saveGame(puzzle, newGame(puzzle), 1)).not.toThrow();
     expect(loadGame(puzzle).seconds).toBe(0);
-    expect(recordSolve("2027-03-02").count).toBe(1);
+    expect(recordPlay("2027-03-02").count).toBe(1);
   });
 
   it("remembers the streak", () => {
-    recordSolve("2027-03-01");
-    recordSolve("2027-03-02");
-    expect(loadStreak()).toEqual({ day: "2027-03-02", count: 2 });
+    recordPlay("2027-03-01");
+    recordPlay("2027-03-02");
+    expect(loadStreak()).toEqual({ day: "2027-03-02", count: 2, best: 2 });
+  });
+
+  it("keeps a streak saved before best streaks existed", () => {
+    recordPlay("2027-03-01");
+    for (const key of stored.keys())
+      stored.set(key, '{"day":"2027-03-01","count":3}');
+    expect(recordPlay("2027-03-02")).toEqual({
+      day: "2027-03-02",
+      count: 4,
+      best: 4,
+    });
   });
 });

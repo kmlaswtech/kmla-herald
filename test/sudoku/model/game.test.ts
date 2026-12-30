@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  currentStreak,
   digitsLeft,
+  heartsLeft,
+  isOver,
   isSolved,
   newGame,
   nextStreak,
@@ -108,6 +111,27 @@ describe("playing the sudoku", () => {
     expect(run([enter(first, wrong(first))], solved)).toBe(solved);
   });
 
+  it("takes a heart for each wrong number and ends the game at the fourth", () => {
+    expect(heartsLeft(newGame(puzzle))).toBe(4);
+    const slips = blanks.slice(0, 3).map((cell) => enter(cell, wrong(cell)));
+    const hanging = run(slips);
+    expect(heartsLeft(hanging)).toBe(1);
+    expect(isOver(puzzle, hanging)).toBe(false);
+    // Notes and right numbers cost nothing.
+    const careful = run(
+      [note(blanks[4], wrong(blanks[4])), enter(blanks[5], answer(blanks[5]))],
+      hanging,
+    );
+    expect(heartsLeft(careful)).toBe(1);
+
+    const out = run([enter(blanks[3], wrong(blanks[3]))], careful);
+    expect(heartsLeft(out)).toBe(0);
+    expect(isOver(puzzle, out)).toBe(true);
+    expect(isSolved(puzzle, out)).toBe(false);
+    expect(run([{ type: "undo" }], out)).toBe(out);
+    expect(run([enter(first, answer(first))], out)).toBe(out);
+  });
+
   it("counts how many of each number are still missing", () => {
     const left = digitsLeft(puzzle, newGame(puzzle));
     expect(left[answer(first)]).toBe(
@@ -122,15 +146,36 @@ describe("playing the sudoku", () => {
 
 describe("streaks and times", () => {
   it.each([
-    [undefined, 1],
-    [{ day: "2027-02-28", count: 4 }, 5],
-    [{ day: "2027-02-27", count: 4 }, 1],
-    [{ day: "2027-03-01", count: 4 }, 4],
-  ])("after %o the streak is %i", (previous, count) => {
+    ["the first solve", undefined, 1, 1],
+    ["the next day", { day: "2027-02-28", count: 4, best: 4 }, 5, 5],
+    ["below an older best", { day: "2027-02-28", count: 4, best: 9 }, 5, 9],
+    ["a missed day", { day: "2027-02-27", count: 4, best: 4 }, 1, 4],
+    ["the same day again", { day: "2027-03-01", count: 4, best: 6 }, 4, 6],
+  ])("after %s the streak is right", (_, previous, count, best) => {
     expect(nextStreak(previous, "2027-03-01")).toEqual({
       day: "2027-03-01",
       count,
+      best,
     });
+  });
+
+  it("is not reset by finishing yesterday's puzzle after today's", () => {
+    const today = { day: "2027-03-01", count: 4, best: 4 };
+    expect(nextStreak(today, "2027-02-28")).toBe(today);
+  });
+
+  it.each([
+    ["2027-03-01", 4],
+    // Today's puzzle is still open, so the streak is not lost yet.
+    ["2027-03-02", 4],
+    ["2027-03-03", 0],
+  ])("on %s a streak of 4 from March 1 counts as %i", (today, count) => {
+    const streak = { day: "2027-03-01", count: 4, best: 4 };
+    expect(currentStreak(streak, today)).toBe(count);
+  });
+
+  it("starts at zero", () => {
+    expect(currentStreak(undefined, "2027-03-01")).toBe(0);
   });
 
   it("shows times as minutes and seconds", () => {
