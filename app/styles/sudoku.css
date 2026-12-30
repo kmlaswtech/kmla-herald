@@ -1,0 +1,299 @@
+/* The game drops the masthead so the board and its buttons fit on one screen. */
+.sudoku-page {
+  /* The reader's own numbers, in pen; printed numbers stay in ink. */
+  --pen: #1d5c9e;
+  /* Always red: the summer accent is green. */
+  --wrong: #b3261e;
+  --board: min(620px, 100vw - 64px, 100dvh - 150px);
+  max-width: 1000px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 14px 32px 32px;
+}
+.sudoku-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.sudoku-title {
+  text-align: center;
+}
+.sudoku-title h1,
+.sudoku-card h2 {
+  font:
+    400 34px/1.1 "Caveat Brush",
+    cursive;
+}
+.sudoku-title p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sudoku-clock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sudoku-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.sudoku-pause svg {
+  width: 24px;
+  fill: currentColor;
+}
+
+.sudoku-play {
+  display: grid;
+  grid-template-columns: var(--board) minmax(230px, 280px);
+  justify-content: center;
+  align-items: center;
+  gap: 36px;
+}
+.sudoku-board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: var(--board);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 60%);
+}
+.sudoku-board.is-paused {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  place-items: center;
+}
+.sudoku-row {
+  display: contents;
+}
+.sudoku-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0 solid var(--rule);
+  border-width: 0 1px 1px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pen);
+  font:
+    500 6.4cqw/1 "Figtree Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+}
+/* Heavier lines around each three-by-three box. */
+.sudoku-row:nth-child(3n) .sudoku-cell,
+.sudoku-board > .sudoku-cell:nth-child(n + 19):nth-child(-n + 27),
+.sudoku-board > .sudoku-cell:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 2px solid var(--ink);
+}
+.sudoku-cell:nth-child(3n) {
+  border-right: 2px solid var(--ink);
+}
+.sudoku-cell:nth-child(9n) {
+  border-right: 0;
+}
+.sudoku-row:last-child .sudoku-cell,
+.sudoku-board > .sudoku-cell:nth-child(n + 73) {
+  border-bottom: 0;
+}
+.sudoku-cell.is-printed {
+  color: var(--ink);
+  font-weight: 700;
+}
+.sudoku-cell.is-seen {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.sudoku-cell.is-same {
+  background: color-mix(in srgb, var(--pen) 24%, transparent);
+}
+.sudoku-cell.is-wrong {
+  background: color-mix(in srgb, var(--wrong) 16%, transparent);
+  color: var(--wrong);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.sudoku-cell.is-selected {
+  background: color-mix(in srgb, var(--pen) 38%, transparent);
+  box-shadow: inset 0 0 0 2px var(--pen);
+}
+.sudoku-cell.is-wrong.is-selected {
+  background: color-mix(in srgb, var(--wrong) 26%, transparent);
+  box-shadow: inset 0 0 0 2px var(--wrong);
+}
+.sudoku-cell:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: -3px;
+}
+.sudoku-notes {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  color: var(--muted);
+  font-size: 2.9cqw;
+}
+.sudoku-notes .is-picked {
+  color: var(--pen);
+  font-weight: 800;
+}
+
+.sudoku-tools,
+.sudoku-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.sudoku-tools {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 10px;
+}
+.sudoku-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 60%);
+  color: var(--ink);
+  font:
+    600 15px/1 "Figtree Variable",
+    sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
+.sudoku-pad .sudoku-key:not(.sudoku-erase) {
+  min-height: 72px;
+  color: var(--pen);
+  font-size: 30px;
+}
+.sudoku-pad .is-note {
+  font-size: 20px;
+}
+.sudoku-key small {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.sudoku-erase {
+  grid-column: 1 / -1;
+}
+.sudoku-key:active {
+  background: color-mix(in srgb, var(--pen) 24%, white);
+}
+.sudoku-key[aria-pressed="true"],
+.sudoku-resume {
+  border-color: var(--pen);
+  background: var(--pen);
+  color: white;
+}
+.sudoku-resume {
+  min-width: 140px;
+}
+.sudoku-key:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (hover: hover) {
+  .sudoku-key:enabled:hover {
+    border-color: var(--pen);
+  }
+}
+.sudoku-help {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.sudoku-help span {
+  display: block;
+  margin-top: 6px;
+}
+
+.sudoku-result {
+  text-align: center;
+}
+.sudoku-result h2 {
+  font:
+    400 44px/1.1 "Caveat Brush",
+    cursive;
+  color: var(--rose);
+}
+.sudoku-result h2:focus {
+  outline: none;
+}
+.sudoku-result-time {
+  margin: 6px 0 8px;
+  font-size: 46px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sudoku-result .button {
+  margin-top: 18px;
+  cursor: pointer;
+}
+
+.sudoku-card {
+  margin-top: 28px;
+  padding: 22px 20px 24px;
+  border: 1px solid #4d5c5660;
+  border-radius: 22px;
+}
+.sudoku-card .section-heading {
+  margin-bottom: 8px;
+}
+.sudoku-card p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.sudoku-card .button {
+  width: 100%;
+  margin-top: 16px;
+}
+@media (max-width: 800px) {
+  .sudoku-card {
+    margin-top: 0;
+  }
+  /* The board goes above its buttons. */
+  .sudoku-page {
+    --board: min(560px, 100vw - 40px, max(280px, 100dvh - 340px));
+    padding: 8px 20px 20px;
+  }
+  .sudoku-play {
+    grid-template-columns: var(--board);
+    gap: 14px;
+  }
+  .sudoku-pad {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .sudoku-erase {
+    grid-column: auto;
+  }
+}

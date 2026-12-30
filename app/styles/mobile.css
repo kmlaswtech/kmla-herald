@@ -346,3 +346,60 @@
     box-shadow: 3px 8px 22px #26352b40;
   }
 }
+
+/* Daily sudoku: everything a thumb needs on one screen. */
+@media (max-width: 700px) {
+  .sudoku-page {
+    --board: min(100vw - 16px, max(280px, 100dvh - 292px));
+    padding: 2px 8px 12px;
+  }
+  .sudoku-header {
+    grid-template-columns: 1fr auto;
+    margin-bottom: 6px;
+  }
+  .sudoku-title {
+    display: flex;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+  .sudoku-title h1 {
+    font-size: 26px;
+  }
+  .sudoku-title p {
+    font-size: 13px;
+  }
+  .sudoku-header .text-link {
+    padding: 13px 4px;
+  }
+  .sudoku-play {
+    gap: 10px;
+  }
+  .sudoku-tools,
+  .sudoku-pad {
+    gap: 6px;
+  }
+  .sudoku-tools {
+    margin-bottom: 6px;
+  }
+  .sudoku-key {
+    min-height: 44px;
+  }
+  .sudoku-pad .sudoku-key:not(.sudoku-erase) {
+    min-height: 52px;
+    font-size: 26px;
+  }
+  .sudoku-key small {
+    right: 6px;
+    bottom: 5px;
+  }
+  .sudoku-help {
+    margin-top: 8px;
+    text-align: center;
+  }
+  .sudoku-help span {
+    display: none;
+  }
+}

@@ -5,4 +5,5 @@ export default [
   route("articles/:slug", "routes/article.tsx"),
   route("editions", "routes/editions.tsx"),
   route("editions/:issue", "routes/edition.tsx"),
+  route("games", "routes/games.tsx"),
 ] satisfies RouteConfig;

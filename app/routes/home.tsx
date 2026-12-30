@@ -11,6 +11,7 @@ import {
   requireSameSiteForm,
 } from "../features/polls/data/request.server";
 import { PollPanel } from "../features/polls/components/poll-panel";
+import { SudokuCard } from "../features/sudoku/components/sudoku-card";
 
 export async function loader({ request }: Route.LoaderArgs) {
   return { ...getFrontPage(request), polls: await getPolls(request) };
@@ -50,7 +51,12 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <FrontPage
       {...front}
-      polls={<PollPanel polls={polls} error={actionData?.pollError} />}
+      panels={
+        <>
+          <PollPanel polls={polls} error={actionData?.pollError} />
+          <SudokuCard />
+        </>
+      }
     />
   );
 }

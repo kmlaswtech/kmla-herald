@@ -13,15 +13,15 @@ export function FrontPage({
   recentEditions,
   section,
   layout,
-  polls,
+  panels,
 }: {
   articles: HeraldArticle[];
   latest: HeraldEdition;
   recentEditions: HeraldEdition[];
   section: HeraldCategory | null;
   layout: "classic" | "magazine";
-  /** The polls feature's sidebar panel, composed by the route. */
-  polls: React.ReactNode;
+  /** Other features' sidebar panels, composed by the route. */
+  panels: React.ReactNode;
 }) {
   return (
     <main id="content" className="page-content">
@@ -69,9 +69,12 @@ export function FrontPage({
             </div>
           )}
         </div>
-        <aside className="publication-sidebar" aria-label="Editions and polls">
+        <aside
+          className="publication-sidebar"
+          aria-label="Editions, polls and games"
+        >
           <EditionShelf latest={latest} recent={recentEditions} />
-          {polls}
+          {panels}
         </aside>
       </div>
     </main>

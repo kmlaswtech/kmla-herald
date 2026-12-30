@@ -7,11 +7,11 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Layout
 
-- `app/routes.ts` owns every URL: `/`, `/articles/:slug`, `/editions`, `/editions/:issue`. Ask
-  before adding a URL. `app/root.tsx` is the document.
+- `app/routes.ts` owns every URL: `/`, `/articles/:slug`, `/editions`, `/editions/:issue`,
+  `/games`. Ask before adding a URL. `app/root.tsx` is the document.
 - Dependencies flow `routes → features → shared` (ESLint enforces the outer boundaries). Routes
   stay thin; server I/O lives in feature `data/*.server.ts`. The front page composes the polls
-  panel in the route; publication does not import polls.
+  panel and sudoku card in the route; publication imports neither.
 - `content/` is the Pages CMS database: stories (`articles/*.md`), editions (`editions/*.yml`),
   polls (`polls/*.yml`) and uploads (`media/`). `.pages.yml` at the root defines the editor
   forms. Parsers in `app/features/*/model/` re-validate every file; invalid files are logged and
@@ -49,6 +49,11 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   HTTPS); only the token's SHA-256 is stored. Votes may change until closing; `closes_at` is KST
   and checked by the vote handler; closed polls never reopen. Totals leave the server only after
   this browser voted or the poll closed. Every form goes through `requireSameSiteForm`.
+- `/games` is the daily sudoku, the same for everyone from midnight Korea time. The browser builds
+  it from the date alone, to spare the Worker's CPU limit, so any change to `sudoku/model/puzzle.ts`
+  or `rating.ts` changes today's puzzle and drops saved progress. Every puzzle must be solvable
+  without guessing and be rated four to six minutes. Progress, times and streaks stay in the
+  browser. The board and its buttons fit one screen, phones included.
 - Votes live in Cloudflare D1. `vote_totals` changes in the same batch as `votes`, so pages never
   read every vote. Schema changes are new files in `migrations/`; never edit an applied one.
 

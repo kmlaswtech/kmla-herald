@@ -24,6 +24,7 @@ import "@fontsource/caveat-brush";
 import "./styles/publication.css";
 import "./styles/seasons.css";
 import "./styles/polls.css";
+import "./styles/sudoku.css";
 import "./styles/mobile.css";
 
 export function loader({ request }: Route.LoaderArgs) {
@@ -71,14 +72,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function Root() {
   const readingEdition = useMatch("/editions/:issue");
+  const playing = useMatch("/games");
+  const fullScreen = readingEdition ?? playing;
   return (
     <>
       <a className="skip-link" href="#content">
         Skip to content
       </a>
-      {!readingEdition && <Masthead />}
+      {!fullScreen && <Masthead />}
       <Outlet />
-      {!readingEdition && (
+      {!fullScreen && (
         <footer className="publication-footer">
           <Link to="/">Minjok Herald</Link>
           <p>Student-led press based in KMLA</p>

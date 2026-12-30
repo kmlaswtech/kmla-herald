@@ -40,6 +40,16 @@ password or editor screen on the site.
 - The sidebar shows up to two open and four closed polls; **View all polls** lists every poll in a
   scrolling archive. Voting works without JavaScript.
 
+### Daily sudoku
+
+Decided with the user on 2026-12-30.
+
+- One puzzle a day at `/games`, the same for every reader, changing at midnight Korea time. The
+  front page sidebar links to it below the polls.
+- Every day is meant to take four to six minutes; there is no easy or hard day.
+- Wrong numbers turn red at once and are counted. Readers can keep pencil notes, undo, pause and
+  share their time. There is no account and no leaderboard: times could be faked.
+
 ## Appearance
 
 The supplied `B · Blossom Press · After (hanji)-html.zip` is a visual reference, not executable
@@ -123,6 +133,12 @@ app/features/polls/
   data/voter.server.ts            anonymous per-browser voter cookie
   data/request.server.ts          same-site form check, form fields, voter tokens
   components/poll-panel.tsx       current/past polls, archive, vote and results
+app/features/sudoku/
+  model/puzzle.ts                 the day's puzzle, built from the date
+  model/rating.ts                 solves like a person and estimates the time
+  model/game.ts                   moves, notes, undo, mistakes and streaks
+  data/saved-game.ts              progress and streak in this browser
+  components/                     full-screen board, result and front page card
 app/entry.server.tsx              streams HTML with web streams, as Workers require
 workers/app.ts                    Worker entry: R2 files, then React Router
 wrangler.jsonc                    Worker name, D1 and R2 bindings
@@ -133,6 +149,7 @@ public/herald/                    permanent archive and artwork
 scripts/run.mjs                   dev/build/preview with staged uploads and local D1/R2
 test/                             Vitest unit tests and content fixtures
 e2e/newspaper.spec.ts             public HTML, PDF, mobile, layout, voting and 404 flows
+e2e/sudoku.spec.ts                solving, saving, pausing and fitting the screen
 ```
 
 Request → Cloudflare serves a deployed file if one matches → otherwise the Worker: R2 for
@@ -197,6 +214,18 @@ Votes post to the front page's own action, so voting works without JavaScript an
 Every vote form passes the same-site check. Votes are rows in D1 keyed by voter and poll, so one
 browser has one choice per poll. A second table keeps running totals, updated in the same
 transaction: D1 bills by rows read, and pages would otherwise read every vote ever cast.
+
+## Daily sudoku
+
+The server only names the Korean day; the browser builds the puzzle from it in a few milliseconds.
+The generator fills a grid, empties opposite squares in pairs, and after each pair solves the rest
+the way a person would: numbers with one place left in a box or line, squares with one number left,
+and at most one step that only rules numbers out. Finishing that way also proves there is exactly
+one solution. It stops at 29–34 printed numbers and an estimated 4:15–5:45.
+
+The estimate adds up how long each step takes to spot, less when several are on offer. Its numbers
+(`secondsToSpot` in `rating.ts`) are a judgement for a practised player, not measurements: if real
+readers finish much faster or slower, change them there.
 
 ## Local commands
 
