@@ -1,4 +1,4 @@
-const origin = "https://news.kmla.online";
+const origin = "https://herald.kmla.online";
 const siteName = "Minjok Herald";
 
 export function publicationMetadata({

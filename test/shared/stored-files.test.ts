@@ -13,7 +13,7 @@ afterAll(() => cloudflare.stop());
 
 function get(path: string, init?: RequestInit) {
   return serveStoredFile(
-    new Request(`https://news.kmla.online${path}`, init),
+    new Request(`https://herald.kmla.online${path}`, init),
     cloudflare.files,
   );
 }

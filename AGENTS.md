@@ -1,6 +1,6 @@
 # Minjok Herald
 
-The independent public newspaper at `news.kmla.online`: a React Router 8 framework app with
+The independent public newspaper at `herald.kmla.online`: a React Router 8 framework app with
 server rendering on Cloudflare Workers, plus the Pages CMS content it publishes. The community site `kmla.online`
 lives in `kmlaswtech/kmla-online` and shares no runtime, accounts or database with this app.
 Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).

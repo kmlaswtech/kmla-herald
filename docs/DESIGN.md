@@ -1,9 +1,9 @@
 # Minjok Herald design
 
-The independent newspaper at `news.kmla.online`. This repository holds both the server-rendered
+The independent newspaper at `herald.kmla.online`. This repository holds both the server-rendered
 site and its Pages CMS content. It moved here from `news/` in `kmlaswtech/kmla-online` on
 2026-11-19 so editor saves and newspaper code stay out of the community site's history and CI.
-Nothing is deployed yet.
+It is live since 2026-12-31.
 
 ## Product rules
 
@@ -257,7 +257,7 @@ readers finish much faster or slower, change them there.
 - Connect this repository to the Worker `herald-kmla` in Workers Builds: production branch
   `main`, build `npm run build`, deploy `npm run deploy`. Its token needs D1 edit access for
   migrations. Turn off builds for other branches: the deploy command always publishes.
-- Test on the `workers.dev` address, then attach `news.kmla.online` and turn `workers.dev` off so
+- Test on the `workers.dev` address, then attach `herald.kmla.online` and turn `workers.dev` off so
   only one address is indexed. Compare real CPU time with the plan's limit.
 - Agents do not deploy production.
 

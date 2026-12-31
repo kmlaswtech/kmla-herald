@@ -14,8 +14,8 @@ describe("same-site form check", () => {
   it("accepts a form posted from the newspaper itself", () => {
     expect(
       isSameSiteForm(
-        post("http://news.kmla.online/", {
-          Origin: "https://news.kmla.online",
+        post("http://herald.kmla.online/", {
+          Origin: "https://herald.kmla.online",
         }),
       ),
     ).toBe(true);
@@ -24,7 +24,7 @@ describe("same-site form check", () => {
   it("rejects a form posted from another site", () => {
     expect(
       isSameSiteForm(
-        post("http://news.kmla.online/", {
+        post("http://herald.kmla.online/", {
           Origin: "https://evil.example",
         }),
       ),
@@ -34,7 +34,7 @@ describe("same-site form check", () => {
   it("rejects the main site posting to the newspaper", () => {
     expect(
       isSameSiteForm(
-        post("http://news.kmla.online/", {
+        post("http://herald.kmla.online/", {
           Origin: "https://kmla.online",
         }),
       ),

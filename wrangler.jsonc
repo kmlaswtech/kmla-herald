@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "send_metrics": false,
   // Cloudflare creates this name's DNS record and certificate on deploy.
-  "routes": [{ "pattern": "news.kmla.online", "custom_domain": true }],
+  "routes": [{ "pattern": "herald.kmla.online", "custom_domain": true }],
   "workers_dev": true,
   "observability": { "enabled": true },
   // Poll votes.

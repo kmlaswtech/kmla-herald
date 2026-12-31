@@ -1,6 +1,6 @@
 # Minjok Herald
 
-news.kmla.online 신문 사이트 코드와, [Pages CMS](https://app.pagescms.org)로 편집하는 신문
+herald.kmla.online 신문 사이트 코드와, [Pages CMS](https://app.pagescms.org)로 편집하는 신문
 콘텐츠를 함께 담은 저장소입니다. 본 사이트(kmla.online)는 `kmlaswtech/kmla-online`에 있습니다.
 설계와 규칙은 [docs/DESIGN.md](docs/DESIGN.md), 작업 규칙은 [AGENTS.md](AGENTS.md)를 보세요.
 
