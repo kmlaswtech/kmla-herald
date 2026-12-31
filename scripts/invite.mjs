@@ -37,7 +37,8 @@ const { status } = spawnSync(
         ]
       : ["--remote"]),
   ],
-  { cwd: root, stdio: ["inherit", "ignore", "inherit"] },
+  // Wrangler may need to ask which account to use.
+  { cwd: root, stdio: "inherit" },
 );
 if (status !== 0) process.exit(status ?? 1);
 
