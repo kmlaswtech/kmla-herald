@@ -248,7 +248,7 @@ readers finish much faster or slower, change them there.
 - `react-router` and `@react-router/dev` are pinned to one version; upgrade them together.
 - `@cloudflare/vite-plugin` stays on 1.x: 2.x drops `wrangler.jsonc` for a new configuration file.
 
-## Remaining work before launch
+## Remaining work after launch
 
 - Connect this repository to Pages CMS (install its GitHub app on this repository only) and
   invite editors by email.
@@ -257,8 +257,7 @@ readers finish much faster or slower, change them there.
 - Connect this repository to the Worker `herald-kmla` in Workers Builds: production branch
   `main`, build `npm run build`, deploy `npm run deploy`. Its token needs D1 edit access for
   migrations. Turn off builds for other branches: the deploy command always publishes.
-- Test on the `workers.dev` address, then attach `herald.kmla.online` and turn `workers.dev` off so
-  only one address is indexed. Compare real CPU time with the plan's limit.
+- Compare real CPU time with the plan's limit.
 - Agents do not deploy production.
 
 ## Permanent archive

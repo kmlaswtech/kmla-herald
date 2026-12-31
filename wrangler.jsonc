@@ -7,7 +7,8 @@
   "send_metrics": false,
   // Cloudflare creates this name's DNS record and certificate on deploy.
   "routes": [{ "pattern": "herald.kmla.online", "custom_domain": true }],
-  "workers_dev": true,
+  // One public address, so votes and saved games are not split across two.
+  "workers_dev": false,
   "observability": { "enabled": true },
   // Poll votes.
   "d1_databases": [
