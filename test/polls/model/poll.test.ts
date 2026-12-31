@@ -8,54 +8,42 @@ import {
   type Poll,
 } from "../../../app/features/polls/model/poll";
 
-const file = (extra = "") =>
-  [
-    "question: Which club fair booth was best?",
-    "date: 2026-11-10",
-    "options:",
-    "  - Robotics",
-    "  - Debate",
-    "  - Choir",
-    extra,
-  ].join("\n");
+const fields = {
+  question: "Which club fair booth was best?",
+  date: "2026-11-10",
+  options: ["Robotics", "Debate", "Choir"],
+};
 
-describe("Pages CMS polls", () => {
-  it("reads a poll file keyed by its file name", () => {
-    expect(parsePoll("club-fair", file("closes_at: 2026-12-01 18:00"))).toEqual(
-      {
-        id: "club-fair",
-        question: "Which club fair booth was best?",
-        options: ["Robotics", "Debate", "Choir"],
-        closesAt: "2026-12-01T09:00:00.000Z",
-        closed: false,
-        postedOn: "2026-11-10",
-      },
-    );
+describe("stored polls", () => {
+  it("reads a poll", () => {
+    expect(
+      parsePoll("club-fair", { ...fields, closes_at: "2026-12-01 18:00" }),
+    ).toEqual({
+      id: "club-fair",
+      question: "Which club fair booth was best?",
+      options: ["Robotics", "Debate", "Choir"],
+      closesAt: "2026-12-01T09:00:00.000Z",
+      closed: false,
+      postedOn: "2026-11-10",
+    });
   });
 
   it("keeps draft polls off the site", () => {
-    expect(parsePoll("held", file("draft: true"))).toBeNull();
+    expect(parsePoll("held", { ...fields, draft: true })).toBeNull();
   });
 
   it("needs two to six distinct choices", () => {
-    expect(() =>
-      parsePoll("one", "question: Q\ndate: 2026-11-10\noptions:\n  - Only"),
-    ).toThrow(/2 to 6/);
-    expect(() =>
-      parsePoll(
-        "seven",
-        `question: Q\ndate: 2026-11-10\noptions: [a, b, c, d, e, f, g]`,
-      ),
-    ).toThrow(/2 to 6/);
-    expect(() =>
-      parsePoll("same", "question: Q\ndate: 2026-11-10\noptions: [a, a]"),
-    ).toThrow(/distinct/);
+    const parse = (options: string[]) => () =>
+      parsePoll("x", { ...fields, options });
+    expect(parse(["Only"])).toThrow(/2 to 6/);
+    expect(parse(["a", "b", "c", "d", "e", "f", "g"])).toThrow(/2 to 6/);
+    expect(parse(["a", "a"])).toThrow(/distinct/);
   });
 
   it("rejects an unreadable closing time", () => {
-    expect(() => parsePoll("late", file("closes_at: next Friday"))).toThrow(
-      /closes_at/,
-    );
+    expect(() =>
+      parsePoll("late", { ...fields, closes_at: "next Friday" }),
+    ).toThrow(/closes_at/);
   });
 });
 

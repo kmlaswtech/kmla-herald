@@ -1,62 +1,48 @@
 import { describe, expect, it } from "vitest";
-import { renderStoryBody } from "../../../app/features/publication/data/story-body.server";
-
-const render = (text: string) => renderStoryBody(text).replace(/\n+/g, "");
+import { cleanStoryHtml } from "../../../app/features/publication/data/story-body.server";
+import { hasContent } from "../../../app/features/publication/model/content";
 
 describe("story text", () => {
-  it("keeps plain paragraphs as they were", () => {
-    expect(render("First paragraph.\n\nSecond & last.")).toBe(
-      "<p>First paragraph.</p><p>Second &amp; last.</p>",
-    );
-  });
-
-  it("shows the editor's formatting and links", () => {
-    expect(render("**Bold**, *slanted*, ++under++ and ~~gone~~.")).toBe(
-      "<p><strong>Bold</strong>, <em>slanted</em>, <u>under</u> and <del>gone</del>.</p>",
-    );
-    expect(render("See [the school](https://kmla.hs.kr).")).toBe(
-      '<p>See <a href="https://kmla.hs.kr">the school</a>.</p>',
-    );
-    expect(render("- one\n- two\n\n> quoted")).toBe(
-      "<ul><li>one</li><li>two</li></ul><blockquote><p>quoted</p></blockquote>",
-    );
-    expect(render("C++ and C++ stay.")).toBe("<p>C++ and C++ stay.</p>");
+  it("keeps the editor's formatting, links, photos and tables", () => {
+    const html = [
+      "<h2>Part one</h2>",
+      '<p><strong>Bold</strong>, <em>slanted</em>, <u>under</u>, <s>gone</s> and H<sub>2</sub>O. <a href="https://kmla.hs.kr">school</a></p>',
+      "<ul><li><p>one</p></li></ul>",
+      "<blockquote><p>quoted</p></blockquote>",
+      '<figure><img src="/media/a/b.webp" alt="Shelves" loading="lazy" /><figcaption>Second floor</figcaption></figure>',
+      '<table><tbody><tr><td colspan="2" rowspan="1"><p>cell</p></td></tr></tbody></table>',
+    ].join("");
+    expect(cleanStoryHtml(html)).toBe(html);
   });
 
   it("keeps the story title as the page's only top heading", () => {
-    expect(render("# Part one\n\n## Part two")).toBe(
-      "<h2>Part one</h2><h2>Part two</h2>",
-    );
-  });
-
-  it("turns a photo's alt text into its caption", () => {
-    expect(render("![Shelves & light](/media/library.jpg)")).toBe(
-      '<figure><img src="/media/library.jpg" alt="Shelves &amp; light" loading="lazy" /><figcaption>Shelves &amp; light</figcaption></figure>',
-    );
-  });
-
-  it("does not caption a photo with its file name, which the editor fills in", () => {
-    const bare =
-      '<figure><img src="/media/img-1234.jpg" alt="" loading="lazy" /></figure>';
-    expect(render("![IMG 1234.JPG](/media/img-1234.jpg)")).toBe(bare);
-    expect(render("![img-1234](/media/img-1234.jpg)")).toBe(bare);
-    expect(render("![](/media/img-1234.jpg)")).toBe(bare);
+    expect(cleanStoryHtml("<h1>Part one</h1>")).toBe("<h2>Part one</h2>");
   });
 
   it("drops anything that could run code or load a foreign page", () => {
-    const html = render(
+    const html = cleanStoryHtml(
       [
         "<script>alert(1)</script>",
         '<img src="/media/a.jpg" onerror="alert(1)">',
-        "[bad](javascript:alert(1)) ![x](data:image/svg+xml;base64,AAAA)",
+        '<a href="javascript:alert(1)">bad</a>',
+        '<img src="data:image/svg+xml;base64,AAAA">',
         '<iframe src="https://example.com"></iframe>',
         '<p style="position:fixed" class="masthead">styled</p>',
-      ].join("\n\n"),
+      ].join(""),
     );
     expect(html).not.toMatch(
       /script|onerror|javascript:|data:|iframe|style=|class=|alert/,
     );
     expect(html).toContain("styled");
     expect(html).toContain("bad");
+  });
+
+  it("knows an empty editor from a story", () => {
+    expect(hasContent("")).toBe(false);
+    expect(hasContent("<p></p><p>&nbsp; <br></p>")).toBe(false);
+    expect(hasContent("<p>Hi</p>")).toBe(true);
+    expect(hasContent('<figure><img src="/media/a.webp" /></figure>')).toBe(
+      true,
+    );
   });
 });

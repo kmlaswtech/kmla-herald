@@ -1,13 +1,9 @@
 name: CI
 
-# Pages CMS saves write content/. The newspaper re-validates content when it reads it,
-# so those saves skip CI; code and .pages.yml changes run it.
 on:
   pull_request:
-    paths-ignore: ["content/**"]
   push:
     branches: [main]
-    paths-ignore: ["content/**"]
 
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}

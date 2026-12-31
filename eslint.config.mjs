@@ -12,7 +12,6 @@ export default defineConfig([
   globalIgnores([
     "build/**",
     "public/**",
-    ".generated/**",
     ".react-router/**",
     ".wrangler/**",
     "coverage/**",

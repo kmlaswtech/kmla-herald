@@ -45,7 +45,10 @@ export async function serveStoredFile(request: Request, bucket: R2Bucket) {
 
   const headers = new Headers({
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=3600",
+    // Every upload gets an address of its own, so its file never changes.
+    "Cache-Control": key.startsWith("media/")
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=3600",
     "Content-Type":
       contentTypes[key.split(".").at(-1)!.toLowerCase()] ??
       "application/octet-stream",

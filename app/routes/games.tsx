@@ -3,7 +3,8 @@ import type { Route } from "./+types/games";
 import { publicationMetadata } from "../features/publication/model/metadata";
 import { SudokuGame } from "../features/sudoku/components/sudoku-game";
 import { SudokuLoading } from "../features/sudoku/components/sudoku-page";
-import { dailySudoku, koreaDay } from "../features/sudoku/model/puzzle";
+import { dailySudoku } from "../features/sudoku/model/puzzle";
+import { koreaDay } from "../shared/korea-day";
 
 // The server only names the day, so a wrong clock on a reader's device changes nothing.
 export function loader() {

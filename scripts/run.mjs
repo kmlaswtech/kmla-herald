@@ -1,11 +1,11 @@
-// Runs the newspaper with its local settings, staged uploads and local votes.
+// Runs the newspaper with its local settings and local copies of D1 and R2.
 // Usage: node scripts/run.mjs dev|build|preview
 import { spawnSync } from "node:child_process";
-import { cp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { readdir, readFile, rm, stat } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getPlatformProxy } from "wrangler";
-import { stageWordFiles } from "./word-files.ts";
+import { seed } from "./seed.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const command = process.argv[2];
@@ -29,7 +29,7 @@ function run([entry, ...args]) {
 }
 
 // Local settings (see .env.example), never VITE_*. Variables already set in the environment
-// win, so tests can point at fixture content.
+// win, so tests can use their own.
 try {
   process.loadEnvFile(resolve(root, ".env.local"));
 } catch (error) {
@@ -37,47 +37,28 @@ try {
 }
 
 // An empty value in .env.local means "use the default".
-process.env.HERALD_CONTENT_DIR ||= "content";
 process.env.HERALD_STATE_DIR ||= ".wrangler/state";
-
-if (command === "dev" || command === "build") {
-  // Uploads ship with the site. Restart dev after pulling new uploads; removed uploads
-  // disappear on the next run.
-  const media = resolve(root, process.env.HERALD_CONTENT_DIR, "media");
-  const staged = resolve(root, "public/media");
-  await rm(staged, { recursive: true, force: true });
-  if (await stat(media).catch(() => null)) {
-    await cp(media, staged, {
-      recursive: true,
-      // Word originals can hold comments and author names; only their text is published.
-      filter: (source) => !/(?:\.gitkeep|\.docx)$/i.test(source),
-    });
-  }
-  await stageWordFiles(
-    media,
-    resolve(root, ".generated/word"),
-    join(staged, "word"),
-  );
-}
-
 const state = process.env.HERALD_STATE_DIR;
+
 if (command === "dev" || command === "preview") {
   run([
     "wrangler/bin/wrangler.js",
-    ...["d1", "migrations", "apply", "VOTES", "--local"],
+    ...["d1", "migrations", "apply", "DB", "--local"],
     ...["--config", "wrangler.jsonc", "--persist-to", state],
   ]);
-}
-
-if (command === "preview") {
-  // Fill the local R2 bucket the way the sync workflow fills the real one.
   const { env, dispose } = await getPlatformProxy({
     configPath: resolve(root, "wrangler.jsonc"),
     persist: { path: resolve(root, state, "v3") },
   });
-  for (const { file, key } of await storedFiles(resolve(root, "public"))) {
-    if (!(await env.FILES.head(key))) {
-      await env.FILES.put(key, await readFile(file));
+  if (process.env.HERALD_SAMPLE) {
+    await seed(env, resolve(root, process.env.HERALD_SAMPLE));
+  }
+  if (command === "preview") {
+    // Fill the local R2 bucket the way the sync workflow fills the real one.
+    for (const { file, key } of await storedFiles(resolve(root, "public"))) {
+      if (!(await env.FILES.head(key))) {
+        await env.FILES.put(key, await readFile(file));
+      }
     }
   }
   await dispose();

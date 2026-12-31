@@ -10,10 +10,10 @@
   // One public address, so votes and saved games are not split across two.
   "workers_dev": false,
   "observability": { "enabled": true },
-  // Poll votes.
+  // Stories, editions, polls, votes and editors.
   "d1_databases": [
     {
-      "binding": "VOTES",
+      "binding": "DB",
       "database_name": "herald-votes",
       "database_id": "3752e92e-f63f-49ad-89ac-d0d3435cbeed",
       "migrations_dir": "migrations",

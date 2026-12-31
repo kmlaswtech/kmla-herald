@@ -72,6 +72,13 @@ describe("files kept in R2", () => {
     expect(await response?.text()).toBe("photo");
   });
 
+  it("lets browsers keep uploads for good, since their addresses are never reused", async () => {
+    const upload = await get(`/media/${encodeURIComponent("학교 사진.jpg")}`);
+    expect(upload?.headers.get("Cache-Control")).toContain("immutable");
+    const archive = await get("/herald/editions/1st.pdf");
+    expect(archive?.headers.get("Cache-Control")).toBe("public, max-age=3600");
+  });
+
   it("answers a missing or badly encoded file with 404", async () => {
     expect((await get("/media/missing.jpg"))?.status).toBe(404);
     expect((await get("/media/%E0%A4%A"))?.status).toBe(404);

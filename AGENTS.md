@@ -1,25 +1,25 @@
 # Minjok Herald
 
 The independent public newspaper at `herald.kmla.online`: a React Router 8 framework app with
-server rendering on Cloudflare Workers, plus the Pages CMS content it publishes. The community site `kmla.online`
+server rendering on Cloudflare Workers and its own story editor. The community site `kmla.online`
 lives in `kmlaswtech/kmla-online` and shares no runtime, accounts or database with this app.
 Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Layout
 
 - `app/routes.ts` owns every URL: `/`, `/articles/:slug`, `/editions`, `/editions/:issue`,
-  `/games`. Ask before adding a URL. `app/root.tsx` is the document.
+  `/games`, and the editor's pages under `/editor`. Ask before adding a URL. `app/root.tsx` is the document.
 - Dependencies flow `routes → features → shared` (ESLint enforces the outer boundaries). Routes
   stay thin; server I/O lives in feature `data/*.server.ts`. The front page composes the polls
   panel and sudoku card in the route; publication imports neither.
-- `content/` is the Pages CMS database: stories (`articles/*.md`), editions (`editions/*.yml`),
-  polls (`polls/*.yml`) and uploads (`media/`). `.pages.yml` at the root defines the editor
-  forms. Parsers in `app/features/*/model/` re-validate every file; invalid files are logged and
-  skipped, never fatal. Drafts never render. Change `.pages.yml` and the parsers together.
-- Editors' saves are commits to `content/`. Do not hand-edit published content in code changes;
-  CI skips `content/`-only pushes.
-- `public/herald/` is the permanent archive (24 edition PDFs, covers, artwork). A Pages CMS
-  edition never replaces an archived issue. Never invent missing editions. Add archived issues
+- Stories, semester editions and polls are rows of the D1 table `content`, with their fields as JSON
+  (`app/shared/content.server.ts`). Parsers in `app/features/*/model/` check every item when it is
+  saved and again when it is read; an invalid item is logged and skipped, never fatal. Drafts never
+  reach readers. Change `editor/model/forms.ts` and the parsers together.
+- `app/features/editor/` is the editor: sign-in, people, saving, history, uploads and its screens. It
+  may use the publication and polls models; they never import it.
+- `public/herald/` is the permanent archive (24 edition PDFs, covers, artwork). An edition
+  from the editor never replaces an archived issue. Never invent missing editions. Add archived issues
   as described in docs/DESIGN.md.
 
 ## Behavior to preserve
@@ -36,18 +36,26 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   switch, the reduced-motion default, the 30 fps cap and the pause while out of view.
 - The edition reader fills the viewport without the masthead and keeps native PDF open/download
   fallbacks, especially on mobile.
-- Content is bundled at build time (`app/shared/content.server.ts`); every save needs a rebuild.
-  Workers have no disk: server code must not use `node:fs` or read settings at request time.
-- A story's text is written in Pages CMS, taken from an uploaded `.docx` (`scripts/word-files.ts`,
-  before the build) or shown as a PDF. All story HTML goes through `cleanStoryHtml`. Never publish
-  the original `.docx`.
-- Uploads are `/media/...` paths. `scripts/run.mjs` stages `content/media/` into ignored
-  `public/media/`. PDFs and anything over 25 MiB are left out of the deployment and served from
-  R2 at the same address (`app/shared/stored-files.server.ts`), with byte ranges.
-  R2 credentials belong only to the sync workflow's secrets, never the server or `VITE_*`.
+- Saves show on the site at once, without a build. Workers have no disk: server code must not use
+  `node:fs` or read settings at request time.
+- Every loader and action under `/editor` checks the session itself (`requireEditor`), because loaders
+  run side by side with the layout's. A signed-out save answers with a message, never a redirect,
+  so nobody loses what they typed.
+- Editors sign in with one-time links, never passwords. D1 stores only SHA-256 hashes of link and
+  session tokens. Opening a link must not use it up (chat apps preview links); its button does. The
+  token stays after `#`, out of server logs. Removing an editor ends their sessions and links.
+- A save carries the version it was opened at and never silently replaces a newer one. Every save and
+  deletion keeps its fields in `history`. Addresses are never reused, even after a deletion.
+- All story HTML goes through `cleanStoryHtml`, before it is stored and again before it is shown. Word
+  files are converted in the editor's browser; never upload or publish the original `.docx`.
+- Uploads go straight to R2 at `/media/<random>/<name>` and are never replaced. Only pictures and PDFs
+  are accepted. Photos are redrawn in the browser first, which removes the place they were taken.
+  R2 also serves the archive PDFs, which are left out of the deployment
+  (`app/shared/stored-files.server.ts`), with byte ranges. R2 credentials belong only to the sync
+  workflow's secrets, never the server or `VITE_*`.
 - Polls: anonymous, one vote per browser via the HttpOnly `herald-voter` cookie (`__Host-` over
   HTTPS); only the token's SHA-256 is stored. Votes may change until closing; `closes_at` is KST
-  and checked by the vote handler; closed polls never reopen. Totals leave the server only after
+  and checked by the vote handler; closed polls never reopen, whatever is saved. Totals leave the server only after
   this browser voted or the poll closed. Every form goes through `requireSameSiteForm`.
 - `/games` is the daily sudoku, the same for everyone from midnight Korea time. The browser builds
   it from the date alone, to spare the Worker's CPU limit, so any change to `sudoku/model/puzzle.ts`
@@ -64,8 +72,10 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   local Workers runtime with local D1 and R2; no Cloudflare account is needed.
 - Settings go in `.env.local` (template `.env.example`); all are optional locally.
 - `npm run check`: typegen, TypeScript, ESLint, Prettier and Vitest. `npm run e2e`: builds and
-  serves the real output against `test/fixtures/content/`.
+  serves the real output with the sample newspaper in `test/fixtures/`.
 - Bug fixes and new logic in `model/` or `data/` go test-first: watch the new Vitest test fail for
   the expected reason before the fix.
 - Unit tests live in `test/`, mirroring `app/features/`; Playwright tests in `e2e/`.
+- `npm run invite -- "Name" --local` prints an editor link for the local site. Without `--local` it
+  writes to the real database: never run that as an agent.
 - `npm run deploy` publishes to Cloudflare. Never run it, or any `--remote` command, as an agent.

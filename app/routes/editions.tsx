@@ -3,8 +3,8 @@ import { getEditions } from "../features/publication/data/queries.server";
 import { EditionArchive } from "../features/publication/components/edition-archive";
 import { publicationMetadata } from "../features/publication/model/metadata";
 
-export function loader() {
-  return { editions: getEditions() };
+export async function loader() {
+  return { editions: await getEditions() };
 }
 export function meta() {
   return publicationMetadata({

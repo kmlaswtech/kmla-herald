@@ -1,8 +1,6 @@
 node_modules/
 /build/
 /.react-router/
-/public/media/
-/.generated/
 /.wrangler/
 /test-results/
 /playwright-report/

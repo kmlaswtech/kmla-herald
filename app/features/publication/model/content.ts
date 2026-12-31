@@ -5,13 +5,12 @@ import {
   type HeraldEdition,
 } from "~/features/publication/model/types";
 import {
-  checkStem,
+  checkId,
   flag,
   optionalText,
-  parseYamlFields,
   requiredDate,
   requiredText,
-  splitFrontmatter,
+  type Fields,
 } from "../../../shared/fields";
 
 export interface PublishedArticle extends HeraldArticle {
@@ -26,37 +25,48 @@ const displayDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-/** A story file (`articles/<id>.md`); `null` while it is marked as a draft. */
+/** A stored story; `null` while it is marked as a draft. */
 export function parseArticle(
-  stem: string,
-  text: string,
+  id: string,
+  fields: Fields,
 ): PublishedArticle | null {
-  const id = checkStem(stem);
-  const { fields, body } = splitFrontmatter(text);
   if (flag(fields, "draft")) return null;
   const category = requiredText(fields, "category");
   if (!heraldCategories.includes(category as HeraldCategory)) {
     throw new Error(`category must be one of ${heraldCategories.join(", ")}`);
   }
   const publishedOn = requiredDate(fields, "date");
-  const word = optionalText(fields, "word");
-  const pdf = optionalText(fields, "pdf");
-  if (!body.trim() && !word && !pdf) {
-    throw new Error("a story needs text, a Word file or a PDF");
-  }
   return {
-    id,
+    id: checkId(id),
     title: requiredText(fields, "title"),
     category: category as HeraldCategory,
     deck: requiredText(fields, "deck"),
-    body: body.trim(),
-    word,
-    pdf,
+    body: optionalText(fields, "body") ?? "",
+    pdf: optionalText(fields, "pdf"),
     image: requiredText(fields, "image"),
     credit: optionalText(fields, "credit") ?? "",
     date: displayDate.format(new Date(`${publishedOn}T00:00:00Z`)),
     publishedOn,
   };
+}
+
+/** An unpublished story as its page would look, with stand-ins for what is still missing. */
+export function previewArticle(id: string, fields: Fields, today: string) {
+  return parseArticle(id, {
+    category: "News",
+    deck: "No summary yet.",
+    date: today,
+    image: "/herald/banner.png",
+    ...fields,
+    draft: false,
+  });
+}
+
+/** Whether story HTML says or shows anything; an untouched editor saves empty paragraphs. */
+export function hasContent(html: string) {
+  return (
+    html.includes("<img") || html.replace(/<[^>]*>|&nbsp;/g, " ").trim() !== ""
+  );
 }
 
 export function sortArticles(articles: PublishedArticle[]) {
@@ -78,12 +88,8 @@ function ordinal(number: number) {
   return `${number}${suffix}`;
 }
 
-/**
- * A new semester edition (`editions/*.yml`). Its number, not the file name, sets the id, so
- * it lines up with the repository archive's `edition-NN` URLs.
- */
-export function parseEdition(_stem: string, text: string): HeraldEdition {
-  const fields = parseYamlFields(text);
+/** A stored semester edition. Its number sets the id, matching the archive's `edition-NN` URLs. */
+export function parseEdition(fields: Fields): HeraldEdition {
   const number = fields.number;
   if (typeof number !== "number" || !Number.isInteger(number) || number < 1) {
     throw new Error("number must be a whole edition number");

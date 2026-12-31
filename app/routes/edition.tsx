@@ -3,8 +3,8 @@ import { getEdition } from "../features/publication/data/queries.server";
 import { EditionReader } from "../features/publication/components/edition-reader";
 import { publicationMetadata } from "../features/publication/model/metadata";
 
-export function loader({ params }: Route.LoaderArgs) {
-  return { edition: getEdition(params.issue) };
+export async function loader({ params }: Route.LoaderArgs) {
+  return { edition: await getEdition(params.issue) };
 }
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "Edition not found · Minjok Herald" }];

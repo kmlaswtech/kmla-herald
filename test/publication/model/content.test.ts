@@ -4,29 +4,28 @@ import {
   mergeEditions,
   parseArticle,
   parseEdition,
+  previewArticle,
   sortArticles,
 } from "../../../app/features/publication/model/content";
 
-const story = (fields: string, body = "First paragraph.\n\nSecond.") =>
-  `---\n${fields}\n---\n${body}\n`;
+const complete = {
+  title: "The stories we carry",
+  category: "Feature",
+  deck: "A look at the little moments.",
+  date: "2026-11-04",
+  image: "/media/campus.jpg",
+  credit: "Minjok Herald",
+  body: "<p>First paragraph.</p>",
+};
 
-const complete = [
-  "title: The stories we carry",
-  "category: Feature",
-  "deck: A look at the little moments.",
-  "date: 2026-11-04",
-  "image: /media/campus.jpg",
-  "credit: Minjok Herald",
-].join("\n");
-
-describe("Pages CMS stories", () => {
-  it("reads a story file into an article keyed by its file name", () => {
-    expect(parseArticle("stories-we-carry", story(complete))).toEqual({
+describe("stories", () => {
+  it("reads a stored story", () => {
+    expect(parseArticle("stories-we-carry", complete)).toEqual({
       id: "stories-we-carry",
       title: "The stories we carry",
       category: "Feature",
       deck: "A look at the little moments.",
-      body: "First paragraph.\n\nSecond.",
+      body: "<p>First paragraph.</p>",
       image: "/media/campus.jpg",
       credit: "Minjok Herald",
       date: "Nov 4, 2026",
@@ -34,52 +33,37 @@ describe("Pages CMS stories", () => {
     });
   });
 
-  it("accepts a Word file or a PDF in place of written text", () => {
-    expect(
-      parseArticle(
-        "from-word",
-        story(`${complete}\nword: /media/story.docx\npdf: ""`, ""),
-      ),
-    ).toMatchObject({ body: "", word: "/media/story.docx", pdf: undefined });
-    expect(
-      parseArticle("from-pdf", story(`${complete}\npdf: /media/story.pdf`, "")),
-    ).toMatchObject({ body: "", word: undefined, pdf: "/media/story.pdf" });
-  });
-
-  it("rejects a story with nothing to read", () => {
-    expect(() => parseArticle("blank", story(complete, ""))).toThrow(
-      /text, a Word file or a PDF/,
-    );
-  });
-
   it("keeps drafts off the site", () => {
-    expect(parseArticle("held", story(`${complete}\ndraft: true`))).toBeNull();
+    expect(parseArticle("held", { ...complete, draft: true })).toBeNull();
   });
 
   it("rejects a story missing a required field or using an unknown section", () => {
-    expect(() =>
-      parseArticle("no-title", story(complete.replace(/^title:.*$/m, ""))),
-    ).toThrow(/title/);
-    expect(() =>
-      parseArticle("bad-section", story(complete.replace("Feature", "Sports"))),
-    ).toThrow(/category/);
-    expect(() =>
-      parseArticle("bad-date", story(complete.replace("2026-11-04", "soon"))),
-    ).toThrow(/date/);
+    const parse = (changes: object) => () =>
+      parseArticle("x", { ...complete, ...changes });
+    expect(parse({ title: "" })).toThrow(/title/);
+    expect(parse({ category: "Sports" })).toThrow(/category/);
+    expect(parse({ date: "soon" })).toThrow(/date/);
+    expect(parse({ date: "2026-02-30" })).toThrow(/date/);
   });
 
-  it("rejects a file without frontmatter or with an unusable file name", () => {
-    expect(() => parseArticle("plain", "Just text")).toThrow(/frontmatter/);
-    expect(() => parseArticle("../escape", story(complete))).toThrow(/name/);
+  it("rejects an unusable address and accepts a Korean one", () => {
+    expect(() => parseArticle("../escape", complete)).toThrow(/address/);
+    expect(parseArticle("신문-소식", complete)?.id).toBe("신문-소식");
   });
 
-  it("accepts Korean file names that Pages CMS may produce from a title", () => {
-    expect(parseArticle("신문-소식", story(complete))?.id).toBe("신문-소식");
+  it("previews an unfinished draft with stand-ins for what is missing", () => {
+    expect(
+      previewArticle(
+        "idea",
+        { title: "Idea", draft: true, body: "" },
+        "2027-01-02",
+      ),
+    ).toMatchObject({ title: "Idea", publishedOn: "2027-01-02", body: "" });
   });
 
   it("orders stories newest first, then by title", () => {
     const make = (id: string, publishedOn: string, title: string) => ({
-      ...parseArticle(id, story(complete))!,
+      ...parseArticle(id, complete)!,
       publishedOn,
       title,
     });
@@ -98,20 +82,19 @@ const archive: HeraldEdition[] = [
   { id: "edition-71", title: "Mainstream", issue: "71st", season: "Semester" },
 ];
 
-describe("Pages CMS editions", () => {
+const edition = { number: 73, title: "T", season: "S", pdf: "/media/x.pdf" };
+
+describe("semester editions", () => {
   it("derives the id and ordinal issue from the edition number", () => {
     expect(
-      parseEdition(
-        "whatever-name",
-        [
-          "number: 73",
-          "title: New Leaves",
-          "season: March 2026",
-          "cover: /media/edition-73.jpg",
-          "pdf: /media/edition-73.pdf",
-          "pages: 60",
-        ].join("\n"),
-      ),
+      parseEdition({
+        number: 73,
+        title: "New Leaves",
+        season: "March 2026",
+        cover: "/media/edition-73.jpg",
+        pdf: "/media/edition-73.pdf",
+        pages: 60,
+      }),
     ).toEqual({
       id: "edition-73",
       title: "New Leaves",
@@ -133,21 +116,12 @@ describe("Pages CMS editions", () => {
     [21, "21st"],
     [104, "104th"],
   ])("writes %i as %s", (number, issue) => {
-    expect(
-      parseEdition(
-        "x",
-        `number: ${number}\ntitle: T\nseason: S\npdf: /media/x.pdf\ncover: /media/x.jpg`,
-      ).issue,
-    ).toBe(issue);
+    expect(parseEdition({ ...edition, number }).issue).toBe(issue);
   });
 
   it("requires a whole edition number and a PDF", () => {
-    expect(() =>
-      parseEdition("x", "number: 7.5\ntitle: T\nseason: S\npdf: /m.pdf"),
-    ).toThrow(/number/);
-    expect(() =>
-      parseEdition("x", "number: 73\ntitle: T\nseason: S\ncover: /c.jpg"),
-    ).toThrow(/pdf/);
+    expect(() => parseEdition({ ...edition, number: 7.5 })).toThrow(/number/);
+    expect(() => parseEdition({ ...edition, pdf: undefined })).toThrow(/pdf/);
   });
 
   it("merges new editions into the archive newest first; the archive keeps its own issues", () => {

@@ -143,7 +143,7 @@ test("closed polls show their totals to everyone and refuse votes", async ({
   await expect(past.getByText("Closed")).toBeVisible();
   await expect(past.locator(".poll-results")).toBeVisible();
   await expect(past.getByRole("button", { name: "Vote" })).toHaveCount(0);
-  await expect(page.getByText("Invalid files are skipped")).toHaveCount(0);
+  await expect(page.getByText("Invalid items are skipped")).toHaveCount(0);
 
   const refused = await request.post("/?index", {
     form: { poll: "club-fair", choice: "Robotics" },
@@ -530,26 +530,6 @@ test("a story shows its links, photos and headings without JavaScript", async ({
   expect(box.x + box.width).toBeLessThanOrEqual(390);
   await expect(story.getByText("Shelves on the second floor")).toBeVisible();
   await context.close();
-});
-
-test("a Word story reads like any other, and the original file stays private", async ({
-  page,
-  request,
-}) => {
-  await page.goto("/articles/from-word");
-  const story = page.locator(".article-body");
-  await expect(story.getByText("워드로 쓴 기사입니다.")).toBeVisible();
-  await expect(story.getByRole("link", { name: "the school" })).toHaveAttribute(
-    "href",
-    "https://kmla.hs.kr",
-  );
-  const photo = story.getByRole("img", { name: "A person in a chair" });
-  await photo.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(story.getByText("An interview in progress")).toBeVisible();
-  expect((await request.get("/media/word-story.docx")).status()).toBe(404);
 });
 
 test("a PDF story shows its pages on a computer and a button on a phone", async ({

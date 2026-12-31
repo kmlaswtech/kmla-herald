@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { dailySudoku, koreaDay } from "../app/features/sudoku/model/puzzle";
+import { dailySudoku } from "../app/features/sudoku/model/puzzle";
+import { koreaDay } from "../app/shared/korea-day";
 
 const cell = (page: Page, index: number) =>
   page.locator(`[data-cell="${index}"]`);

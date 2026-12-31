@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  dailySudoku,
-  koreaDay,
-} from "../../../app/features/sudoku/model/puzzle";
+import { koreaDay } from "../../../app/shared/korea-day";
+import { dailySudoku } from "../../../app/features/sudoku/model/puzzle";
 import { rateSudoku } from "../../../app/features/sudoku/model/rating";
 
 /** Independent brute-force count, so the generator is not checked with its own solver. */

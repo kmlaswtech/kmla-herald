@@ -864,3 +864,14 @@ figcaption {
     gap: 12px;
   }
 }
+.preview-note {
+  padding: 12px 20px;
+  background: var(--action);
+  color: var(--action-foreground);
+  font-size: 14px;
+  text-align: center;
+}
+.preview-note a {
+  color: inherit;
+  text-decoration: underline;
+}

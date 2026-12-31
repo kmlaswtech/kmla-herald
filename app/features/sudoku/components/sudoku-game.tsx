@@ -21,7 +21,8 @@ import {
   type Game,
   type Move,
 } from "../model/game";
-import { koreaDay, type SudokuPuzzle } from "../model/puzzle";
+import { koreaDay } from "../../../shared/korea-day";
+import { type SudokuPuzzle } from "../model/puzzle";
 import { peers } from "../model/rating";
 import { StreakBadge } from "./streak-badge";
 import { SudokuPage } from "./sudoku-page";

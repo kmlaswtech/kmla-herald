@@ -6,20 +6,17 @@ import { publicationMetadata } from "../features/publication/model/metadata";
 import { frontPageSearch } from "../features/publication/model/front-page";
 import { getPolls } from "../features/polls/data/queries.server";
 import { vote } from "../features/polls/data/mutations.server";
-import {
-  formText,
-  requireSameSiteForm,
-} from "../features/polls/data/request.server";
+import { formText, requireSameSiteForm } from "../shared/request.server";
 import { PollPanel } from "../features/polls/components/poll-panel";
 import { SudokuCard } from "../features/sudoku/components/sudoku-card";
-import { koreaDay } from "../features/sudoku/model/puzzle";
+import { koreaDay } from "../shared/korea-day";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  return {
-    ...getFrontPage(request),
-    polls: await getPolls(request),
-    day: koreaDay(new Date()),
-  };
+  const [front, polls] = await Promise.all([
+    getFrontPage(request),
+    getPolls(request),
+  ]);
+  return { ...front, polls, day: koreaDay(new Date()) };
 }
 
 // Voting posts back to the front page, so it works without JavaScript and adds no URL.

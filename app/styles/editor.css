@@ -1,0 +1,452 @@
+.editor {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+}
+.editor-brand {
+  font:
+    600 22px/1.2 "Newsreader Variable",
+    Georgia,
+    serif;
+}
+.editor-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.editor-bar nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.editor-bar nav a[aria-current="page"] {
+  background: rgb(255 255 255 / 60%);
+  font-weight: 600;
+}
+.editor-bar form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.editor main,
+.editor.sign-in {
+  padding-top: 32px;
+}
+.editor h1 {
+  font:
+    500 36px/1.1 "Newsreader Variable",
+    Georgia,
+    serif;
+}
+.editor h2:not(.story-text *) {
+  margin-top: 40px;
+  font-size: 18px;
+}
+
+.plain-button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--rose);
+  font:
+    600 14px "Figtree Variable",
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+a.plain-button {
+  display: inline-flex;
+  align-items: center;
+}
+.editor .button {
+  font-family: inherit;
+  white-space: nowrap;
+}
+.editor :is(button, .button):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.notice {
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 60%);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.notice.form-error {
+  margin: 0;
+  border-color: currentColor;
+}
+.notice p + p {
+  margin-top: 10px;
+}
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.list-heading,
+.item-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.item-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.item-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 64px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+.item-list li > :first-child {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.item-list strong {
+  font-size: 17px;
+}
+.item-list li > :first-child > span:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+.item-list form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.empty-list {
+  padding: 40px 0;
+  color: var(--muted);
+}
+.tag {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tag.live {
+  border-color: var(--action);
+  color: var(--action);
+}
+
+.item-heading {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-inline: -24px;
+  padding: 10px 24px;
+  background: var(--paper) var(--paper-texture);
+  background-size: 1600px;
+}
+.editor .item-heading h1 {
+  font-size: 26px;
+}
+.item-heading .text-link {
+  padding-top: 0;
+}
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.item-messages {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.item-messages:empty {
+  display: none;
+}
+.story-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px;
+  align-items: start;
+}
+.story-main,
+.story-side,
+.simple-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  min-width: 0;
+}
+.simple-fields {
+  max-width: 560px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field > :is(label, legend),
+.invite-form > label {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.field-hint {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.editor :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 70%);
+  color: var(--ink);
+  /* 16px keeps iPhones from zooming in on focus. */
+  font:
+    16px/1.4 "Figtree Variable",
+    sans-serif;
+}
+.editor input[readonly] {
+  background: transparent;
+}
+.editor input.headline-input[type="text"] {
+  font:
+    500 28px/1.2 "Newsreader Variable",
+    Georgia,
+    serif;
+}
+.editor :is(input, select, textarea):focus-visible {
+  outline-offset: 1px;
+}
+.file-field img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: left;
+  border-radius: 10px;
+}
+.file-field a {
+  color: var(--rose);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+.file-field input[type="file"] {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  font:
+    14px "Figtree Variable",
+    sans-serif;
+}
+.file-field .plain-button,
+.choices > .plain-button {
+  justify-self: start;
+  padding-left: 0;
+}
+.choice-row {
+  display: flex;
+  gap: 8px;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.check-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--action);
+}
+.delete-button {
+  margin-top: 48px;
+  padding-left: 0;
+}
+
+.story-text-box {
+  min-height: 420px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 70%);
+}
+.story-toolbar {
+  position: sticky;
+  /* Below the page's own sticky heading. */
+  top: 104px;
+  z-index: 2;
+  padding: 6px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 12px 12px 0 0;
+  background: var(--paper);
+}
+.story-toolbar > [role="toolbar"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tool {
+  min-width: 38px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font:
+    500 14px "Figtree Variable",
+    sans-serif;
+  cursor: pointer;
+}
+.tool:hover {
+  background: rgb(255 255 255 / 70%);
+}
+.tool[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--action-foreground);
+}
+.link-row {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+}
+.link-row .plain-button {
+  flex: none;
+}
+.story-text {
+  max-width: none;
+  min-height: 360px;
+  margin: 0;
+  padding: 24px;
+  font-size: 19px;
+  outline: none;
+}
+.story-text .photo-block {
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+.story-text .photo-block:is(.ProseMirror-selectednode, :focus-within) {
+  border-color: var(--action);
+}
+.photo-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.photo-tools .plain-button {
+  flex: none;
+}
+
+.invite-form {
+  display: grid;
+  gap: 6px;
+  max-width: 560px;
+  margin: 24px 0 16px;
+}
+.invite-form > div,
+.invitation-link > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.invitation-link > div {
+  margin-top: 10px;
+}
+.editor.sign-in {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 20px;
+  max-width: 520px;
+  min-height: 80vh;
+  line-height: 1.6;
+}
+.sign-in p a {
+  color: var(--rose);
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .editor {
+    padding-inline: 16px;
+  }
+  .editor-bar {
+    justify-content: space-between;
+  }
+  .editor-bar nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .editor-bar nav a {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .editor-bar form {
+    margin-left: 0;
+  }
+  .item-heading {
+    position: static;
+    margin-inline: 0;
+    padding-inline: 0;
+    background: none;
+  }
+  .story-toolbar {
+    top: 0;
+  }
+  .story-toolbar > [role="toolbar"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .tool {
+    flex: none;
+    min-height: 44px;
+  }
+  .story-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-text {
+    padding: 16px;
+  }
+  .item-list li {
+    flex-wrap: wrap;
+  }
+  .item-list li > :first-child {
+    flex-basis: 100%;
+  }
+}

@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { publishedPolls } from "./queries.server";
+import { getPoll } from "./queries.server";
 import { voterFor } from "./voter.server";
 import { castVote } from "./votes.server";
 
@@ -18,13 +18,13 @@ export async function vote(
   pollId: string,
   choice: string,
 ): Promise<VoteOutcome> {
-  const poll = publishedPolls.find((item) => item.id === pollId);
+  const poll = await getPoll(pollId);
   if (!poll) return { status: "missing", message: messages.missing };
   if (!poll.options.includes(choice)) {
     return { status: "invalid", message: messages.invalid };
   }
   const { voter, setCookie } = voterFor(request);
-  const result = await castVote(env.VOTES, poll, voter, choice, Date.now());
+  const result = await castVote(env.DB, poll, voter, choice, Date.now());
   // The cookie is only worth keeping once it identifies a stored vote.
   if (result === "ok") return { status: "ok", setCookie };
   return { status: result, message: messages[result] };

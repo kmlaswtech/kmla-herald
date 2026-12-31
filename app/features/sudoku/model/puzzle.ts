@@ -8,12 +8,6 @@ export interface SudokuPuzzle {
   solution: string;
 }
 
-export function koreaDay(date: Date): string {
-  return new Date(date.getTime() + 9 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
-}
-
 /** Estimated solving time every puzzle must land in, a little inside four to six minutes. */
 const shortest = 4.25 * 60;
 const longest = 5.75 * 60;

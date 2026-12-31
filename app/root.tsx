@@ -73,7 +73,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function Root() {
   const readingEdition = useMatch("/editions/:issue");
   const playing = useMatch("/games");
-  const fullScreen = readingEdition ?? playing;
+  const editing = useMatch("/editor/*");
+  const fullScreen = readingEdition ?? playing ?? editing;
   return (
     <>
       <a className="skip-link" href="#content">

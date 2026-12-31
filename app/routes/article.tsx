@@ -1,10 +1,12 @@
+import { Link } from "react-router";
 import type { Route } from "./+types/article";
+import { currentEditor } from "../features/editor/data/session.server";
 import { getArticle } from "../features/publication/data/queries.server";
 import { ArticleReader } from "../features/publication/components/article-reader";
 import { publicationMetadata } from "../features/publication/model/metadata";
 
-export function loader({ params }: Route.LoaderArgs) {
-  return getArticle(params.slug);
+export function loader({ params, request }: Route.LoaderArgs) {
+  return getArticle(params.slug, async () => !!(await currentEditor(request)));
 }
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "Article not found · Minjok Herald" }];
@@ -19,9 +21,17 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 export default function Article({ loaderData }: Route.ComponentProps) {
   return (
-    <ArticleReader
-      article={loaderData.article}
-      bodyHtml={loaderData.bodyHtml}
-    />
+    <>
+      {loaderData.preview && (
+        <p className="preview-note">
+          Draft preview. Only editors can see this.{" "}
+          <Link to={`/editor/stories/${loaderData.article.id}`}>Edit</Link>
+        </p>
+      )}
+      <ArticleReader
+        article={loaderData.article}
+        bodyHtml={loaderData.bodyHtml}
+      />
+    </>
   );
 }

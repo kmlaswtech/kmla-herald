@@ -1,32 +1,42 @@
 # Minjok Herald design
 
-The independent newspaper at `herald.kmla.online`. This repository holds both the server-rendered
-site and its Pages CMS content. It moved here from `news/` in `kmlaswtech/kmla-online` on
-2026-11-19 so editor saves and newspaper code stay out of the community site's history and CI.
+The independent newspaper at `herald.kmla.online`. This repository holds the server-rendered
+site and its editor. It moved here from `news/` in `kmlaswtech/kmla-online` on 2026-11-19 so
+newspaper code stays out of the community site's history and CI.
 It is live since 2026-12-31.
 
 ## Product rules
 
-Decided with the user on 2026-11-17: Pages CMS is the newspaper's database, Cloudflare R2 its file
-storage, and the newspaper uses no Supabase. There is no login, account, editor unlock, editor
-password or editor screen on the site.
+Decided with the user on 2026-12-31, replacing Pages CMS before it was ever used: the newspaper has
+its own editor at `/editor`, Cloudflare D1 is its database and R2 its file storage. Editors need no
+GitHub account. The newspaper uses no Supabase and shares no accounts with the community site.
+Readers never sign in.
 
 ### Editing and publishing
 
-- Editors write, edit and delete stories, term editions and polls in Pages CMS
-  (app.pagescms.org). An admin or editor-in-chief invites editors one by one by email.
-- Every save is a commit; Git history is the activity log, and deleted content can be recovered
-  from it.
+- Editors write, edit and delete stories, semester editions and polls at `/editor`. A save shows on
+  the site at once.
+- Every editor can do everything, including inviting and removing people. Nobody can remove
+  themselves, so there is always someone left who can invite.
+- An invitation is a link that works once within seven days. It signs that browser in until the
+  editor signs out, is removed, or stays away for 90 days. Another device needs another link, which
+  editors make for themselves or each other. There are no passwords or emails to manage.
 - A story has a title, category (Feature/News/Editorial/misc), short deck, publication date,
-  cover photo, optional credit and its text. Editors choose how to supply the text: write it in
-  the visual editor (formatting, links, photos), upload a Word file (`.docx`), or upload a PDF that
-  readers see page by page. At least one is needed; if several are given they appear in that
-  order. Stories marked draft never appear.
-- The 24 archived editions are permanent and are not edited in Pages CMS. A new term edition is
+  cover photo, optional credit and its text. The text is written in a visual editor (formatting,
+  links, captioned photos) or filled in from a Word file (`.docx`), after which it can still be edited.
+  A PDF that readers see page by page can follow the text or replace it.
+- A draft needs only a headline, so an unfinished story can be saved. Drafts never appear to
+  readers; editors can preview a draft at its future address.
+- If two people edit the same item, the second save is held back until its writer decides whether to
+  replace the first.
+- The history lists who changed what. Any earlier version, or a deleted item, can be opened and
+  saved again.
+- An item keeps its address when its title changes, and no address is ever given to another item.
+- The 24 archived editions are permanent and are not in the editor. A new semester edition is
   registered with its number, title, season, PDF and cover and listed with the archive in issue
   order. An existing issue number is never overwritten.
 - Content starts empty; with no published stories the front page shows an empty state.
-- A malformed file never stops the site; only that item is hidden.
+- An invalid item never stops the site; only that item is hidden.
 
 ### Polls
 
@@ -35,7 +45,7 @@ password or editor screen on the site.
 - One choice per poll, changeable until closing. Totals are shown only after this browser voted
   or after the poll closed.
 - Editors set the question, date, 2–6 choices and an optional closing time (Korea time, 24-hour).
-  They can close a poll early; a closed poll never reopens. Rewording a choice after voting
+  They can close a poll early; a closed poll never reopens, whatever is saved over it. Rewording a choice after voting
   starts drops that choice's votes.
 - The sidebar shows up to two open and four closed polls; **View all polls** lists every poll in a
   scrolling archive. Voting works without JavaScript.
@@ -117,15 +127,19 @@ outside click or navigation. Without JavaScript the disclosure appears only on t
 app/root.tsx                      document, masthead, fonts and styles
 app/routes.ts                     every URL
 app/routes/                       thin loaders/actions, metadata and screen wiring
-app/shared/content.server.ts      bundled content; invalid files are logged and skipped
+app/shared/content.server.ts      stories, editions and polls from D1; invalid ones are skipped
+app/shared/request.server.ts      same-site form check, form fields, random tokens
+app/shared/cookies.server.ts      cookies for this host only
+app/shared/korea-day.ts           today's date in Korea
 app/shared/public-origin.ts       the one public address
 app/shared/https.server.ts        plain http visits move to https
 app/shared/stored-files.server.ts PDFs and large files from R2, with byte ranges
-app/shared/fields.ts              YAML/frontmatter field checks shared by parsers
+app/shared/fields.ts              field checks shared by parsers
 app/features/publication/
   components/                     front page, stories, editions, full-window reader
   content/editions.ts             permanent archive catalog
-  data/queries.server.ts          stories + new editions from content, merged with the archive
+  data/queries.server.ts          stories + new editions from D1, merged with the archive
+  data/story-body.server.ts       the allowlist all story HTML passes through
   model/content.ts                story/edition parsing, ordering and media addresses
   model/front-page.ts             ?section= / ?layout= view
   model/metadata.ts               canonical and social card metadata
@@ -139,8 +153,18 @@ app/features/polls/
   model/poll.ts                   poll parsing, KST deadlines, visibility of totals, sidebar order
   data/votes.server.ts            votes and running totals in D1
   data/voter.server.ts            anonymous per-browser voter cookie
-  data/request.server.ts          same-site form check, form fields, voter tokens
   components/poll-panel.tsx       current/past polls, archive, vote and results
+app/features/editor/
+  model/forms.ts                  submitted forms to fields, what publishing needs, closed polls
+  model/address.ts                titles to web addresses
+  data/content.server.ts          saving, conflicts, deletion, history, new addresses
+  data/save.server.ts             one form submission from start to finish
+  data/people.server.ts           editors, one-time links and sessions
+  data/session.server.ts          the editor's cookie; the check every route makes
+  data/uploads.server.ts          files into R2
+  data/upload-file.ts             browser: shrinks photos and sends files with progress
+  data/word-file.ts               browser: Word files to HTML
+  components/story-editor.client  the text editor (Tiptap), left out of the server build
 app/features/sudoku/
   model/puzzle.ts                 the day's puzzle, built from the date
   model/rating.ts                 solves like a person and estimates the time
@@ -152,63 +176,73 @@ workers/app.ts                    Worker entry: R2 files, then React Router
 wrangler.jsonc                    Worker name, D1 and R2 bindings
 migrations/                       D1 schema
 app/styles/                       palette, layouts and poll styles
-content/                          Pages CMS content (see below)
 public/herald/                    permanent archive and artwork
-scripts/run.mjs                   dev/build/preview with staged uploads and local D1/R2
-test/                             Vitest unit tests and content fixtures
+scripts/run.mjs                   dev/build/preview with local D1 and R2
+scripts/seed.mjs                  local only: fills D1 and R2 with a sample newspaper
+scripts/invite.mjs                the first editor's link
+test/                             Vitest unit tests and the sample newspaper
 e2e/newspaper.spec.ts             public HTML, PDF, mobile, layout, voting and 404 flows
+e2e/editor.spec.ts                sign-in, writing, uploads, conflicts, history, phones
 e2e/sudoku.spec.ts                solving, saving, pausing and fitting the screen
 ```
 
 Request → Cloudflare serves a deployed file if one matches → otherwise the Worker: R2 for
-`/herald/` and `/media/`, else SSR route → bundled content (plus D1 for polls) → HTML + metadata →
-optional hydration.
+`/herald/` and `/media/`, else SSR route → D1 → HTML + metadata → optional hydration.
 
 ## Content
 
-| Collection        | File                             | Fields                                                                                           |
-| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Stories           | `content/articles/<id>.md`       | title, category (Feature/News/Editorial/misc), deck, date, image, credit, draft, body, word, pdf |
-| Semester editions | `content/editions/edition-N.yml` | number, title, season, cover, pdf, pages                                                         |
-| Polls             | `content/polls/<id>.yml`         | question, date, options (2–6), closes_at (KST `YYYY-MM-DD HH:mm`), closed, draft                 |
+The D1 table `content` holds one row per item: its kind, its URL id, and its fields as JSON.
 
-The file name is the story or poll URL id; an edition's id is `edition-<number>`, matching the
-archive, and an archived issue is never replaced. The server re-validates every file and
-logs and skips an invalid one.
+| Kind       | Id                   | Fields                                                                                     |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------ |
+| `stories`  | from the first title | title, category (Feature/News/Editorial/misc), deck, date, image, credit, body, pdf, draft |
+| `editions` | `edition-<number>`   | number, title, season, cover, pdf, pages                                                   |
+| `polls`    | from the question    | question, date, options (2–6), closes_at (KST `YYYY-MM-DD HH:mm`), closed, draft           |
 
-Story bodies are the Markdown saved by the Pages CMS visual editor.
-`app/features/publication/data/story-body.server.ts` converts them on the server and keeps only an
-allowlist of formatting tags; scripts, embeds, styles and unsafe links are dropped. A photo on its
-own line becomes a figure captioned with its ALT text, unless that is just the file name the editor
-fills in.
+The fields are checked in code rather than as columns, because the same parsers must judge a form
+before it is saved and a row before it is shown. `version` goes up with each save; a save names the
+version it was opened at and changes nothing if that is no longer the current one. The row and its
+`history` entry are written in one transaction. `history` keeps the full fields of every save and
+deletion, which is also what stops an old address from being given out again.
 
-`scripts/word-files.ts` converts uploaded Word files before each dev start and build, because
-Workers cannot: HTML goes to ignored `.generated/word/` and is bundled with the content, pictures go
-to `/media/word/<file hash>/`. The HTML passes the same allowlist. A line in Word's Title style is
-left out, and a Caption paragraph becomes the caption of the picture above it. The original
-`.docx` is neither deployed nor copied to R2, but it stays readable in this public repository. An
-unreadable file hides only its story.
+Story text is HTML from the editor. `cleanStoryHtml` keeps an allowlist of formatting tags and drops
+scripts, embeds, styles and unsafe links, both before storing and before showing. A photo is a
+`<figure>` with an optional caption. The front page reads stories without their text.
 
-Workers have no disk, so `import.meta.glob` bundles the content folder into the Worker at build
-time and it is parsed once per Worker start. Pages CMS commits to this repository, so each save
-must rebuild and redeploy the site. CI ignores pushes that change only `content/`.
+Word files are converted by the editor's browser, so the server never sees the original with its
+comments and author names. Headings, lists, links, tables and pictures carry over. A line in Word's
+Title style is left out, and a Caption paragraph becomes the caption of the picture above it.
+
+## Editors
+
+`/editor/sign-in#<token>` is a one-time link: 256 random bits after the `#`, where servers, logs and
+link previews do not see them. The page only shows a button; pressing it posts the token, and
+deleting the invitation row is what claims it, so a link cannot work twice. The answer is an
+HttpOnly, SameSite=Lax `herald-editor` cookie (`__Host-` prefixed over HTTPS). D1 stores SHA-256
+hashes only. KakaoTalk opens links in its own browser, which would keep the session to itself, so
+the page offers to move to the real one.
+
+Every editor loader and action checks the session, every form passes the same-site check, and
+editor pages refuse to be framed. `npm run invite -- "Name"` writes the first invitation with
+Wrangler, for someone with access to the Cloudflare account; it is also the way back in if nobody
+can sign in.
 
 ## Media
 
-Pages CMS uploads into `content/media/` and writes `/media/...` paths. Images are deployed with the
-site. PDFs and any file over 25 MiB are not: Cloudflare refuses larger site files, and it does not
-serve parts of a site file, which PDF viewers use to open a long document quickly. The build leaves
-them out and the Worker serves them from R2 at the same address, so links and the download button
-stay on one origin.
+Editors' files stream from the browser through `/editor/upload` into R2 at `/media/<random>/<name>`,
+up to 95 MB for a PDF (Cloudflare refuses requests over 100 MB) and 20 MB for a picture. Pictures are
+first redrawn in the browser at 2,400 pixels or less as WebP, which makes phone photos small and
+removes their location. An address is never reused, so readers' browsers may keep the file for good.
+Files stay in R2 when a story stops using them; nothing cleans them up yet.
 
-The D1 database `herald-votes` and the bucket `herald-kmla` are in the Cloudflare account that owns
-`kmla.online`.
+The archive PDFs are in this repository but not in the deployment: Cloudflare does not serve parts of
+a site file, which PDF viewers use to open a long document quickly. The build leaves them out and the
+Worker serves them from R2 at the same address. `.github/workflows/sync-archive-to-r2.yml` copies
+them to the bucket; object keys equal site paths without the leading slash. R2 credentials live only
+in that workflow's secrets.
 
-Pages CMS documents no direct R2 upload, so `.github/workflows/sync-media-to-r2.yml` copies
-`content/media/` and the archive PDFs to the bucket; object keys equal site paths without the
-leading slash. R2 credentials live only in that workflow's secrets (not yet set). Uploads also stay
-in Git history, so each 50 MB edition grows this repository; whether Pages CMS accepts 50 MB uploads
-is unverified. If it does not, PDFs need another upload path.
+The D1 database `herald-votes` (binding `DB`; named before it held anything but votes) and the bucket
+`herald-kmla` are in the Cloudflare account that owns `kmla.online`.
 
 ## Polls
 
@@ -216,7 +250,7 @@ The first vote sets an HttpOnly, SameSite=Lax `herald-voter` cookie (`__Host-` p
 holding 256 random bits; only its SHA-256 is stored. Totals reach the browser only after that
 browser voted or the poll closed. A poll closes at `closes_at` (stored as UTC) or when an editor
 sets `closed`. The vote handler checks the deadline itself, so no timer or job is the boundary.
-Choice text identifies stored votes, which `.pages.yml` warns editors about.
+Choice text identifies stored votes, which the poll form warns editors about.
 
 Votes post to the front page's own action, so voting works without JavaScript and adds no URL.
 Every vote form passes the same-site check. Votes are rows in D1 keyed by voter and poll, so one
@@ -242,23 +276,16 @@ readers finish much faster or slower, change them there.
 - Both servers run Cloudflare's local Workers runtime with D1 and R2 kept in ignored `.wrangler/`;
   no account is needed. The first `npm start` copies the archive PDFs into local R2 (about 15 s).
 - `npm run check`: types, lint, formatting and unit tests. `npm run e2e`: builds and serves the
-  real output against `test/fixtures/content/`; `E2E_BASE_URL` targets a running server instead.
-- Settings go in `.env.local` (template `.env.example`): `HERALD_CONTENT_DIR`,
-  `HERALD_STATE_DIR`. Neither is required, and neither affects the deployed site.
-- `scripts/run.mjs` copies `content/media/` into ignored `public/media/` before dev/build; restart
-  dev after pulling new uploads. The archive and staged uploads are excluded from Vite's watcher.
+  real output with the sample newspaper in `test/fixtures/`; `E2E_BASE_URL` targets a running server instead.
+- Settings go in `.env.local` (template `.env.example`): `HERALD_STATE_DIR`,
+  `HERALD_SAMPLE`. Neither is required, and neither affects the deployed site.
+- `npm run invite -- "Name" --local` prints a link into the local editor.
 - `react-router` and `@react-router/dev` are pinned to one version; upgrade them together.
 - `@cloudflare/vite-plugin` stays on 1.x: 2.x drops `wrangler.jsonc` for a new configuration file.
 
 ## Remaining work after launch
 
-- Connect this repository to Pages CMS (install its GitHub app on this repository only) and
-  invite editors by email.
-- Add the sync workflow's secrets and variables and run it once, so the PDFs exist in R2. Check
-  whether Pages CMS accepts 50 MB PDFs.
-- Connect this repository to the Worker `herald-kmla` in Workers Builds: production branch
-  `main`, build `npm run build`, deploy `npm run deploy`. Its token needs D1 edit access for
-  migrations. Turn off builds for other branches: the deploy command always publishes.
+- Make the first editor's link with `npm run invite` and invite the other editors from `/editor`.
 - Compare real CPU time with the plan's limit.
 - Agents do not deploy production.
 
@@ -273,7 +300,7 @@ not add placeholders. It holds issues 72, 71, 70, 69, 68, 67, 65, 60, 59, 57, 56
 are in `public/herald/editions/` and the covers in `public/herald/covers/` are first-page renders.
 `banner.png` is the supplied cherry-blossom artwork, unmodified.
 
-New term editions normally come through Pages CMS. To add an older issue to the archive:
+New semester editions normally come through the editor. To add an older issue to the archive:
 
 1. Copy only the final PDF into `public/herald/editions/` with a stable issue filename. Do not
    overwrite an existing issue without checking it.

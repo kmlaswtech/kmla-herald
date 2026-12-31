@@ -25,6 +25,14 @@ export async function readTallies(db: D1Database, voter: string | null) {
   return tallies;
 }
 
+export async function hasVotes(db: D1Database, pollId: string) {
+  const row = await db
+    .prepare("SELECT 1 FROM vote_totals WHERE poll_id = ? AND votes > 0")
+    .bind(pollId)
+    .first();
+  return row !== null;
+}
+
 export type VoteResult = "ok" | "closed" | "invalid";
 
 /** One choice per voter per poll; a voter may change it until the poll closes. */

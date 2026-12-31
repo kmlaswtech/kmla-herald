@@ -21,7 +21,7 @@ let cloudflare: Awaited<ReturnType<typeof startCloudflare>>;
 let db: D1Database;
 beforeAll(async () => {
   cloudflare = await startCloudflare();
-  db = cloudflare.votes;
+  db = cloudflare.db;
 });
 beforeEach(() =>
   db.batch([

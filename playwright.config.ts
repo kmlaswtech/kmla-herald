@@ -7,7 +7,21 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   use: { baseURL, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: "editor.spec.ts",
+    },
+    // Publishes new items, so it waits until the tests that count them are done.
+    {
+      name: "editor",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: "editor.spec.ts",
+      dependencies: ["chromium"],
+      fullyParallel: false,
+    },
+  ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
@@ -15,9 +29,9 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
-        // Fixture content stands in for Pages CMS; votes and files stay in a separate folder.
+        // A sample newspaper, kept apart from the local one.
         env: {
-          HERALD_CONTENT_DIR: "test/fixtures/content",
+          HERALD_SAMPLE: "test/fixtures",
           HERALD_STATE_DIR: ".wrangler/e2e",
         },
       },

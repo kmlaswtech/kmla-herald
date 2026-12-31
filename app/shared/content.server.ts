@@ -1,89 +1,58 @@
-// Workers have no disk, so content is bundled at build time and every save rebuilds the
-// site. `@content` is `content/`, or `HERALD_CONTENT_DIR` (see vite.config.ts).
-const collections = {
-  articles: import.meta.glob<string>("@content/articles/*.md", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-  editions: import.meta.glob<string>("@content/editions/*.{yml,yaml}", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-  polls: import.meta.glob<string>("@content/polls/*.{yml,yaml}", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-};
+import type { D1Database } from "@cloudflare/workers-types";
+import type { Fields } from "./fields";
 
-// Uploaded Word files, converted by `scripts/word-files.ts` before the build.
-const wordFiles = new Map(
-  Object.entries(
-    import.meta.glob<string>("/.generated/word/**/*.html", {
-      query: "?raw",
-      import: "default",
-      eager: true,
-    }),
-  ).map(([path, html]) => [
-    path
-      .replace(/^.*\/\.generated\/word\//, "/media/")
-      .replace(/\.html$/, "")
-      .normalize("NFC"),
-    html,
-  ]),
-);
+export type ContentKind = "stories" | "editions" | "polls";
 
-/** The unsanitized HTML of an uploaded Word file, by its `/media/...` address. */
-export function readWordFile(address: string) {
-  let path = address;
-  try {
-    path = decodeURI(address);
-  } catch {
-    // A literal % in the file name.
-  }
-  const html = wordFiles.get(path.normalize("NFC"));
-  if (html === undefined) throw new Error(`cannot read Word file ${address}`);
-  return html;
+export interface ContentItem {
+  /** The item's URL id. */
+  id: string;
+  fields: Fields;
 }
 
-export interface ContentEntry {
-  /** File name without its extension; it becomes the item's URL id. */
-  stem: string;
-  file: string;
-  text: string;
+/** Every item of a kind, drafts included. A story's text is left out: only its page needs it. */
+export async function readContent(
+  db: D1Database,
+  kind: ContentKind,
+): Promise<ContentItem[]> {
+  const { results } = await db
+    .prepare(
+      "SELECT id, json_remove(data, '$.body') AS data FROM content WHERE kind = ?",
+    )
+    .bind(kind)
+    .all<{ id: string; data: string }>();
+  return results.map(({ id, data }) => ({
+    id,
+    fields: JSON.parse(data) as Fields,
+  }));
 }
 
-/** Every content file in a collection folder; a missing folder is empty. */
-export function readCollection(
-  folder: keyof typeof collections,
-): ContentEntry[] {
-  return Object.entries(collections[folder]).map(([path, text]) => {
-    const name = path.slice(path.lastIndexOf("/") + 1);
-    return {
-      stem: name.slice(0, name.lastIndexOf(".")),
-      file: `${folder}/${name}`,
-      text,
-    };
-  });
+export async function readContentItem(
+  db: D1Database,
+  kind: ContentKind,
+  id: string,
+): Promise<ContentItem | null> {
+  const data = await db
+    .prepare("SELECT data FROM content WHERE kind = ? AND id = ?")
+    .bind(kind, id)
+    .first<string>("data");
+  return data === null ? null : { id, fields: JSON.parse(data) as Fields };
 }
 
 /**
- * Parses each entry, logging and skipping files that do not validate, so one bad save in
- * Pages CMS cannot take the whole newspaper down. `null` results (drafts) are dropped too.
+ * Parses each item, logging and skipping any that do not validate, so one bad row cannot take
+ * the whole newspaper down. `null` results (drafts) are dropped too.
  */
 export function parseEach<T>(
-  entries: ContentEntry[],
-  parseEntry: (entry: ContentEntry) => T | null,
+  items: ContentItem[],
+  parseItem: (item: ContentItem) => T | null,
 ): T[] {
-  return entries.flatMap((entry) => {
+  return items.flatMap((item) => {
     try {
-      const item = parseEntry(entry);
-      return item === null ? [] : [item];
+      const parsed = parseItem(item);
+      return parsed === null ? [] : [parsed];
     } catch (error) {
       console.error(
-        `Skipping ${entry.file}: ${error instanceof Error ? error.message : String(error)}`,
+        `Skipping ${item.id}: ${error instanceof Error ? error.message : String(error)}`,
       );
       return [];
     }

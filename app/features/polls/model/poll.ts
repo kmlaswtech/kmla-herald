@@ -1,10 +1,10 @@
 import {
-  checkStem,
+  checkId,
   flag,
   optionalText,
-  parseYamlFields,
   requiredDate,
   requiredText,
+  type Fields,
 } from "../../../shared/fields";
 
 export interface Poll {
@@ -46,10 +46,8 @@ export function parseKoreaTime(value: string) {
   return instant.toISOString();
 }
 
-/** A poll file (`polls/<id>.yml`); `null` while it is marked as a draft. */
-export function parsePoll(stem: string, text: string): Poll | null {
-  const id = checkStem(stem);
-  const fields = parseYamlFields(text);
+/** A stored poll; `null` while it is marked as a draft. */
+export function parsePoll(id: string, fields: Fields): Poll | null {
   if (flag(fields, "draft")) return null;
   const options = fields.options;
   if (
@@ -72,7 +70,7 @@ export function parsePoll(stem: string, text: string): Poll | null {
     throw new Error(`closes_at: ${(error as Error).message}`);
   }
   return {
-    id,
+    id: checkId(id),
     question: requiredText(fields, "question"),
     options: labels,
     ...(deadline ? { closesAt: deadline } : {}),

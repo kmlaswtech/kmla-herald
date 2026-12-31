@@ -6,22 +6,13 @@ export const heraldCategories = [
 ] as const;
 export type HeraldCategory = (typeof heraldCategories)[number];
 
-export interface HeraldViewer {
-  id: number;
-  pubId: string;
-  name: string;
-  type: "student" | "teacher" | "alumni";
-  role: "member" | "admin";
-}
-
 export interface HeraldArticle {
   id: string;
   title: string;
   category: HeraldCategory;
   deck: string;
+  /** HTML from the story editor. */
   body: string;
-  /** An uploaded Word file whose text follows the body. */
-  word?: string;
   /** An uploaded PDF shown below the text. */
   pdf?: string;
   image: string;
@@ -39,33 +30,3 @@ export interface HeraldEdition {
   pages?: number;
   sample?: boolean;
 }
-
-export interface HeraldPoll {
-  id: string;
-  title: string;
-  options: { id: string; label: string; votes: number }[];
-  choice: string | null;
-  closed: boolean;
-  /** Absolute closing instant; editors enter it in Korea time. */
-  closesAt?: string;
-}
-
-export interface HeraldEvent {
-  id: string;
-  at: string;
-  actor: Pick<HeraldViewer, "id" | "pubId" | "name">;
-  action: "Created" | "Edited" | "Deleted" | "Closed" | "Changed password";
-  kind: "Story" | "Edition" | "Poll" | "Access";
-  title: string;
-  fields: string[];
-}
-
-export type HeraldItem =
-  | { kind: "Story"; item: HeraldArticle }
-  | { kind: "Edition"; item: HeraldEdition }
-  | { kind: "Poll"; item: HeraldPoll };
-
-export type HeraldEditorTarget =
-  | { kind: "Story"; item?: HeraldArticle }
-  | { kind: "Edition"; item?: HeraldEdition }
-  | { kind: "Poll"; item?: HeraldPoll };
