@@ -118,6 +118,8 @@ app/root.tsx                      document, masthead, fonts and styles
 app/routes.ts                     every URL
 app/routes/                       thin loaders/actions, metadata and screen wiring
 app/shared/content.server.ts      bundled content; invalid files are logged and skipped
+app/shared/public-origin.ts       the one public address
+app/shared/https.server.ts        plain http visits move to https
 app/shared/stored-files.server.ts PDFs and large files from R2, with byte ranges
 app/shared/fields.ts              YAML/frontmatter field checks shared by parsers
 app/features/publication/

@@ -1,4 +1,5 @@
-const origin = "https://herald.kmla.online";
+import { publicOrigin as origin } from "../../../shared/public-origin";
+
 const siteName = "Minjok Herald";
 
 export function publicationMetadata({

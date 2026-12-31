@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { createRequestHandler } from "react-router";
+import { redirectToHttps } from "~/shared/https.server";
 import { serveStoredFile } from "~/shared/stored-files.server";
 
 const handleRequest = createRequestHandler(
@@ -11,7 +12,9 @@ const handleRequest = createRequestHandler(
 export default {
   async fetch(request: Request) {
     return (
-      (await serveStoredFile(request, env.FILES)) ?? handleRequest(request)
+      redirectToHttps(request) ??
+      (await serveStoredFile(request, env.FILES)) ??
+      handleRequest(request)
     );
   },
 };
