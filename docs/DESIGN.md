@@ -62,6 +62,10 @@ Decided with the user on 2026-12-30.
   give the heart back. At the fourth the game ends and the missing answers are filled in; there is no
   second try that day.
 - Readers can keep pencil notes, undo, pause and share their result.
+- Decided on 2027-01-01 after a preview: a finished row, column or block flips to deep blue in a wave
+  from the last number. A wrong number turns its square dark red, shakes the board and breaks a heart.
+  Running out of hearts grays the board under an "Out of hearts" stamp before the answers appear. Solving sends the
+  wave over the whole board, then a "Solved!" stamp and the season's snow, petals or leaves.
 - A streak counts days played in a row, won or lost: the day's first number is enough. The best one is kept too. It shows on the front page,
   beside the timer and in the result, and lasts until a whole day is missed. It belongs to one
   browser. There is no account and no leaderboard: times could be faked.
@@ -112,12 +116,13 @@ the artwork turns up.
 Petals (spring), loose grass (summer), leaves (autumn) or snow (winter) drift across the banner
 picture only, never the page. They are vector drawings painted once at the screen's resolution
 and copied onto one canvas at no more than 30 frames a second, 10–80 pieces by width. Drawing stops
-while the banner is out of view or the tab is hidden. The **Banner animation** switch persists in
+while the banner is out of view or the tab is hidden. The **Animations** switch persists in
 the host-only `herald-motion-v1` cookie (`on` or `off`, 400 days); with nothing saved, the banner
-moves unless the device asks for reduced motion. Without JavaScript the banner is still.
+moves unless the device asks for reduced motion. Without JavaScript the banner is still. The same
+choice covers the sudoku's effects.
 
 The masthead's top-right **Display** button is a native `<details>` disclosure holding the season
-slider, the **Banner animation** switch and, on the front page only, the Classic/Magazine choice. Layout stays a `?layout=` link
+slider, the **Animations** switch and, on the front page only, the Classic/Magazine choice. Layout stays a `?layout=` link
 that keeps the current section. Scripting adds closing on Escape (focus returns to the button),
 outside click or navigation. Without JavaScript the disclosure appears only on the front page.
 
@@ -170,6 +175,7 @@ app/features/sudoku/
   model/rating.ts                 solves like a person and estimates the time
   model/game.ts                   moves, notes, undo, mistakes and streaks
   data/saved-game.ts              progress and streak in this browser
+  components/board-effects.ts     the animations over the board
   components/                     full-screen board, result and front page card
 app/entry.server.tsx              streams HTML with web streams, as Workers require
 workers/app.ts                    Worker entry: R2 files, then React Router
@@ -268,6 +274,11 @@ one solution. It stops at 29–34 printed numbers and an estimated 4:15–5:45.
 The estimate adds up how long each step takes to spot, less when several are on offer. Its numbers
 (`secondsToSpot` in `rating.ts`) are a judgement for a practised player, not measurements: if real
 readers finish much faster or slower, change them there.
+
+`momentOf` in `game.ts` decides what a move is worth showing, and `board-effects.ts` draws it with the
+browser's own animations on a click-through layer over the board. The game below is already up to
+date, so effects never delay a move, the result or a save. The pieces remove themselves, and nothing
+plays again when a finished game is reopened.
 
 ## Local commands
 

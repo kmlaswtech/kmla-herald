@@ -32,8 +32,8 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   shown only on the front page. SSR reads the preference cookie, so HTML stays private/no-store.
 - Phone styles (700px and narrower) live only in `app/styles/mobile.css`; keep desktop unchanged when
   editing them. Phones have no section menu.
-- Banner animation covers the banner picture only, one season at a time, and must keep its Display
-  switch, the reduced-motion default, the 30 fps cap and the pause while out of view.
+- Banner animation covers the banner picture only, one season at a time, and must keep its Animations
+  switch in Display, the reduced-motion default, the 30 fps cap and the pause while out of view.
 - The edition reader fills the viewport without the masthead and keeps native PDF open/download
   fallbacks, especially on mobile.
 - Saves show on the site at once, without a build. Workers have no disk: server code must not use
@@ -62,7 +62,8 @@ Product rules and technical design are in [docs/DESIGN.md](docs/DESIGN.md).
   or `rating.ts` changes today's puzzle and drops saved progress. Every puzzle must be solvable
   without guessing and be rated four to six minutes. Four wrong numbers end the game; playing at all
   keeps the streak. Progress, times and streaks stay in the
-  browser, so the front page's board thumbnail is drawn there too, over an empty grid from the server. The board and its buttons fit one screen, phones included.
+  browser. Its effects are decoration over the board: they never delay play, and the Animations switch
+  and reduced-motion default turn them off. The front page's board thumbnail is drawn in the browser too, over an empty grid from the server. The board and its buttons fit one screen, phones included.
 - Votes live in Cloudflare D1. `vote_totals` changes in the same batch as `votes`, so pages never
   read every vote. Schema changes are new files in `migrations/`; never edit an applied one.
 

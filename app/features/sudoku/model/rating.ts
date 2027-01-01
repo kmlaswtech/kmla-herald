@@ -16,7 +16,8 @@ const boxes = Array.from({ length: 9 }, (_, box) =>
       (i % 3),
   ),
 );
-const units = [...boxes, ...rows, ...columns];
+/** Every box, row and column, as the cells in it. */
+export const units = [...boxes, ...rows, ...columns];
 
 /** Every cell that shares a row, column or box with this one. */
 export const peers = Array.from({ length: 81 }, (_, cell) => [

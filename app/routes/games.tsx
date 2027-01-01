@@ -1,5 +1,6 @@
 import { useRevalidator } from "react-router";
 import type { Route } from "./+types/games";
+import { useSeasonTheme } from "../features/publication/components/season-theme";
 import { publicationMetadata } from "../features/publication/model/metadata";
 import { SudokuGame } from "../features/sudoku/components/sudoku-game";
 import { SudokuLoading } from "../features/sudoku/components/sudoku-page";
@@ -34,10 +35,12 @@ export function HydrateFallback({ loaderData }: Route.HydrateFallbackProps) {
 export default function Games({ loaderData }: Route.ComponentProps) {
   const { puzzle } = loaderData;
   const { revalidate } = useRevalidator();
+  const { moving } = useSeasonTheme();
   return (
     <SudokuGame
       key={puzzle.day}
       puzzle={puzzle}
+      moving={moving}
       onNewDay={() => void revalidate()}
     />
   );

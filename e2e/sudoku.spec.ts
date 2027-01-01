@@ -151,6 +151,93 @@ test("the sudoku keeps progress and notes, and pausing hides it", async ({
   expect(errors).toEqual([]);
 });
 
+/** The squares still empty in the row that is quickest to finish. */
+const shortestRow = (blanks: number[]) =>
+  Array.from({ length: 9 }, (_, row) =>
+    blanks.filter((index) => Math.floor(index / 9) === row),
+  )
+    .filter((row) => row.length)
+    .sort((a, b) => a.length - b.length)[0];
+
+test("finished lines, mistakes and the last number are animated without holding up play", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 660 });
+  await page.goto("/games");
+  const { puzzle, blanks } = today();
+  const effects = page.locator(".sudoku-effects > *");
+  const enter = async (index: number, digit = puzzle.solution[index]) => {
+    await cell(page, index).click();
+    await page.keyboard.press(digit);
+  };
+
+  const row = shortestRow(blanks);
+  for (const index of row) await enter(index);
+  await expect(page.locator(".sudoku-tile").nth(8)).toBeAttached();
+
+  // The next numbers go in while the last effect is still playing.
+  const rest = blanks.filter((index) => !row.includes(index));
+  const wrong = String((Number(puzzle.solution[rest[0]]) % 9) + 1);
+  await enter(rest[0], wrong);
+  await expect(page.locator(".sudoku-tile.is-miss")).toHaveText(wrong);
+  await expect(page.locator(".sudoku-heart-half")).toHaveCount(2);
+  for (const index of rest) await enter(index);
+
+  await expect(page.getByRole("heading", { name: "Solved!" })).toBeFocused();
+  await expect(page.locator(".sudoku-stamp")).toHaveText("Solved!");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  // The last snowflake lands after about six seconds.
+  await expect(effects).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator(".sudoku-heart-half")).toHaveCount(0);
+
+  // Coming back to a finished game does not play it again.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Solved!" })).toBeVisible();
+  await expect(effects).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+/** Loses a game and expects that nothing was ever drawn over the board. */
+async function loseWithoutEffects(page: Page) {
+  await page.goto("/games");
+  const { puzzle, blanks } = today();
+  await page.evaluate(() => {
+    const layer = document.querySelector(".sudoku-effects");
+    new MutationObserver(() => layer?.setAttribute("data-used", "")).observe(
+      layer as Element,
+      { childList: true },
+    );
+  });
+  for (const index of blanks.slice(0, 4)) {
+    await cell(page, index).click();
+    await page.keyboard.press(String((Number(puzzle.solution[index]) % 9) + 1));
+  }
+  await expect(
+    page.getByRole("heading", { name: "Out of hearts" }),
+  ).toBeFocused();
+  await expect(page.locator(".sudoku-effects")).not.toHaveAttribute(
+    "data-used",
+  );
+}
+
+test("the sudoku stays still on a device set to reduce motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await loseWithoutEffects(page);
+});
+
+test("the Animations switch also covers the sudoku", async ({ page }) => {
+  await page.goto("/editions");
+  await page.getByText("Display", { exact: true }).click();
+  await page.getByRole("switch", { name: "Animations" }).click();
+  await loseWithoutEffects(page);
+});
+
 for (const [width, height] of [
   [320, 568],
   [390, 660],

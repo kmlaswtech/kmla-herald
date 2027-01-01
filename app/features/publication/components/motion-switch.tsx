@@ -5,7 +5,7 @@ export function MotionSwitch() {
   return (
     <div className="motion-control">
       <span className="display-label" id="motion-label">
-        Banner animation
+        Animations
       </span>
       <button
         type="button"

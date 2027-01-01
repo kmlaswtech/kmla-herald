@@ -1,5 +1,5 @@
 import type { SudokuPuzzle } from "./puzzle";
-import { peers } from "./rating";
+import { peers, units } from "./rating";
 
 export interface Board {
   /** The reader's numbers; 0 is empty, and printed squares stay 0 here. */
@@ -15,6 +15,12 @@ export type Move =
   | { type: "enter" | "note"; cell: number; digit: number }
   | { type: "erase"; cell: number }
   | { type: "undo" };
+
+/** What a move is worth showing. `finished` is the squares of the lines and blocks it completed. */
+export type Moment =
+  | { type: "right"; cell: number; digit: number; finished: number[] }
+  | { type: "wrong"; cell: number; digit: number; lost: boolean }
+  | { type: "solved"; cell: number; digit: number };
 
 export interface Streak {
   /** The latest puzzle day played, won or lost. */
@@ -114,6 +120,37 @@ export function play(puzzle: SudokuPuzzle, game: Game, move: Move): Game {
     notes,
     mistakes,
     history: [...game.history, { values: oldValues, notes: oldNotes }],
+  };
+}
+
+/** Null unless the move put a new number on the board. */
+export function momentOf(
+  puzzle: SudokuPuzzle,
+  before: Game,
+  after: Game,
+  move: Move,
+): Moment | null {
+  if (move.type !== "enter") return null;
+  const { cell, digit } = move;
+  if (after.values[cell] !== digit || before.values[cell] === digit)
+    return null;
+  if (isWrong(puzzle, after, cell))
+    return { type: "wrong", cell, digit, lost: heartsLeft(after) === 0 };
+  if (isSolved(puzzle, after)) return { type: "solved", cell, digit };
+  const finished = units
+    .filter((unit) => unit.includes(cell))
+    .filter((unit) =>
+      unit.every(
+        (other) =>
+          shownDigit(puzzle, after, other) === Number(puzzle.solution[other]),
+      ),
+    )
+    .flat();
+  return {
+    type: "right",
+    cell,
+    digit,
+    finished: [...new Set(finished)].sort((a, b) => a - b),
   };
 }
 

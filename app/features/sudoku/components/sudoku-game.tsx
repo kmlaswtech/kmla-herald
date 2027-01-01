@@ -1,6 +1,7 @@
 import {
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   type RefObject,
@@ -14,16 +15,19 @@ import {
   isOver,
   isSolved,
   isWrong,
+  momentOf,
   notesOf,
   play,
   shownDigit,
   sudokuTime,
   type Game,
+  type Moment,
   type Move,
 } from "../model/game";
 import { koreaDay } from "../../../shared/korea-day";
 import { type SudokuPuzzle } from "../model/puzzle";
 import { peers } from "../model/rating";
+import { showMoment } from "./board-effects";
 import { StreakBadge } from "./streak-badge";
 import { SudokuPage } from "./sudoku-page";
 import { SudokuResult } from "./sudoku-result";
@@ -39,9 +43,12 @@ const arrows: Record<string, [number, number]> = {
 /** Rendered only in the browser, so it can start from the game saved there. */
 export function SudokuGame({
   puzzle,
+  moving,
   onNewDay,
 }: {
   puzzle: SudokuPuzzle;
+  /** False when the reader turned animations off. */
+  moving: boolean;
   onNewDay: () => void;
 }) {
   const [saved] = useState(() => loadGame(puzzle));
@@ -52,7 +59,10 @@ export function SudokuGame({
   const [noting, setNoting] = useState(false);
   const [paused, setPaused] = useState(false);
   const [justEnded, setJustEnded] = useState(false);
+  const [moment, setMoment] = useState<Moment | null>(null);
   const board = useRef<HTMLDivElement>(null);
+  const effects = useRef<HTMLDivElement>(null);
+  const heartRow = useRef<HTMLParagraphElement>(null);
 
   const solved = isSolved(puzzle, game);
   const over = isOver(puzzle, game);
@@ -63,6 +73,7 @@ export function SudokuGame({
     if (!playing) return;
     const after = play(puzzle, game, next);
     setGame(after);
+    setMoment(momentOf(puzzle, game, after, next));
     // The first number counts as taking part today.
     if (next.type === "enter" && after !== game)
       setStreak(recordPlay(puzzle.day));
@@ -82,6 +93,21 @@ export function SudokuGame({
     }, 1000);
     return () => clearInterval(timer);
   }, [playing]);
+
+  const celebrate = useEffectEvent((latest: Moment) => {
+    if (!moving || !board.current || !effects.current || !heartRow.current)
+      return;
+    const stage = {
+      board: board.current,
+      layer: effects.current,
+      hearts: heartRow.current,
+    };
+    showMoment(stage, latest, puzzle.solution, hearts);
+  });
+  // Before the browser paints, so filled-in answers never flash up early.
+  useLayoutEffect(() => {
+    if (moment) celebrate(moment);
+  }, [moment]);
 
   // Someone in the middle of yesterday's puzzle may finish it.
   const returned = useEffectEvent(() => {
@@ -142,7 +168,7 @@ export function SudokuGame({
     <SudokuPage
       day={puzzle.day}
       hearts={
-        <p className="sudoku-hearts" role="status">
+        <p className="sudoku-hearts" role="status" ref={heartRow}>
           {Array.from({ length: allHearts }, (_, heart) => (
             <svg
               key={heart}
@@ -196,6 +222,7 @@ export function SudokuGame({
       ) : (
         <SudokuBoard
           ref={board}
+          effects={effects}
           puzzle={puzzle}
           game={game}
           selected={over ? null : selected}
@@ -279,6 +306,7 @@ export function SudokuGame({
 
 function SudokuBoard({
   ref,
+  effects,
   puzzle,
   game,
   selected,
@@ -286,6 +314,7 @@ function SudokuBoard({
   onSelect,
 }: {
   ref: RefObject<HTMLDivElement | null>;
+  effects: RefObject<HTMLDivElement | null>;
   puzzle: SudokuPuzzle;
   game: Game;
   /** Null once the game is over. */
@@ -337,8 +366,10 @@ function SudokuBoard({
                 aria-label={`Row ${row + 1}, column ${column + 1}, ${content}`}
                 onClick={() => onSelect(cell)}
               >
-                {digit ||
-                  (notes.length > 0 && (
+                {digit ? (
+                  <span className="sudoku-digit">{digit}</span>
+                ) : (
+                  notes.length > 0 && (
                     <span className="sudoku-notes">
                       {digits.map((note) => (
                         <span
@@ -349,12 +380,14 @@ function SudokuBoard({
                         </span>
                       ))}
                     </span>
-                  ))}
+                  )
+                )}
               </button>
             );
           })}
         </div>
       ))}
+      <div className="sudoku-effects" aria-hidden="true" ref={effects} />
     </div>
   );
 }

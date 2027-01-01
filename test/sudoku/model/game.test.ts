@@ -5,6 +5,7 @@ import {
   heartsLeft,
   isOver,
   isSolved,
+  momentOf,
   newGame,
   nextStreak,
   notesOf,
@@ -182,5 +183,119 @@ describe("streaks and times", () => {
     expect(sudokuTime(0)).toBe("0:00");
     expect(sudokuTime(292)).toBe("4:52");
     expect(sudokuTime(3671)).toBe("1:01:11");
+  });
+});
+
+describe("what a move is worth showing", () => {
+  const moment = (before: Game, move: Move) =>
+    momentOf(puzzle, before, play(puzzle, before, move), move);
+  const row = (cell: number) => Math.floor(cell / 9);
+  const column = (cell: number) => cell % 9;
+  const box = (cell: number) =>
+    Math.floor(row(cell) / 3) * 3 + Math.floor(column(cell) / 3);
+  const inLine = (line: (cell: number) => number, cell: number) =>
+    Array.from({ length: 81 }, (_, other) => other).filter(
+      (other) => line(other) === line(cell),
+    );
+  /** Everything in these lines filled in, except the square itself. */
+  const allBut = (cell: number, lines: ((cell: number) => number)[]) =>
+    run(
+      blanks
+        .filter(
+          (other) =>
+            other !== cell && lines.some((line) => line(other) === line(cell)),
+        )
+        .map((other) => enter(other, answer(other))),
+    );
+
+  it.each([
+    ["row", row],
+    ["column", column],
+    ["block", box],
+  ])("names the squares of a finished %s", (_, line) => {
+    // A square whose other two lines stay unfinished.
+    const others = [row, column, box].filter((other) => other !== line);
+    const cell = blanks.find((blank) =>
+      others.every((other) =>
+        blanks.some(
+          (open) => other(open) === other(blank) && line(open) !== line(blank),
+        ),
+      ),
+    );
+    if (cell === undefined) throw new Error("No such square in this puzzle");
+    expect(
+      moment(allBut(cell, [line]), enter(cell, answer(cell))),
+    ).toStrictEqual({
+      type: "right",
+      cell,
+      digit: answer(cell),
+      finished: inLine(line, cell),
+    });
+  });
+
+  it("names every square once when a row and a block finish together", () => {
+    const found = moment(
+      allBut(first, [row, box]),
+      enter(first, answer(first)),
+    );
+    const finished = found?.type === "right" ? found.finished : [];
+    expect(new Set(finished).size).toBe(finished.length);
+    expect(finished).toEqual(
+      expect.arrayContaining([...inLine(row, first), ...inLine(box, first)]),
+    );
+  });
+
+  it("finishes nothing while another number in the line is wrong", () => {
+    const [, second] = blanks.filter((cell) => row(cell) === row(first));
+    const before = run(
+      [enter(second, wrong(second))],
+      allBut(first, [row, box]),
+    );
+    expect(before.values[second]).toBe(wrong(second));
+    const found = moment(before, enter(first, answer(first)));
+    expect(found?.type === "right" && found.finished).not.toContain(second);
+  });
+
+  it("tells a wrong number from the one that ends the game", () => {
+    const miss = (cell: number) => ({
+      type: "wrong",
+      cell,
+      digit: wrong(cell),
+    });
+    expect(moment(newGame(puzzle), enter(first, wrong(first)))).toStrictEqual({
+      ...miss(first),
+      lost: false,
+    });
+    const last = blanks[3];
+    const before = run(
+      blanks.slice(0, 3).map((cell) => enter(cell, wrong(cell))),
+    );
+    expect(moment(before, enter(last, wrong(last)))).toStrictEqual({
+      ...miss(last),
+      lost: true,
+    });
+  });
+
+  it("calls the last right number solved", () => {
+    const last = blanks.at(-1) ?? 0;
+    const before = run(
+      blanks.slice(0, -1).map((cell) => enter(cell, answer(cell))),
+    );
+    expect(moment(before, enter(last, answer(last)))).toStrictEqual({
+      type: "solved",
+      cell: last,
+      digit: answer(last),
+    });
+  });
+
+  it("shows nothing for notes, clearing, undo and moves that change nothing", () => {
+    const filled = run([enter(first, answer(first))]);
+    expect(moment(newGame(puzzle), note(first, 3))).toBeNull();
+    expect(moment(filled, { type: "erase", cell: first })).toBeNull();
+    expect(moment(filled, enter(first, answer(first)))).toBeNull();
+    expect(moment(filled, { type: "undo" })).toBeNull();
+    expect(moment(newGame(puzzle), enter(given, wrong(given)))).toBeNull();
+    const missed = run([enter(first, wrong(first))]);
+    expect(moment(missed, enter(first, wrong(first)))).toBeNull();
   });
 });

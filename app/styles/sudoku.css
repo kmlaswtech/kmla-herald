@@ -12,6 +12,8 @@
   min-height: 100dvh;
   margin: 0 auto;
   padding: 14px 32px 32px;
+  /* A shaking board must not make a phone scroll sideways. */
+  overflow-x: clip;
 }
 .sudoku-header {
   display: grid;
@@ -34,6 +36,7 @@
   font-size: 14px;
 }
 .sudoku-title .sudoku-hearts {
+  position: relative;
   display: flex;
   justify-content: center;
   gap: 3px;
@@ -107,6 +110,7 @@
 }
 .sudoku-board {
   container-type: inline-size;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
@@ -155,7 +159,7 @@
 .sudoku-cell:nth-child(9n) {
   border-right: 0;
 }
-.sudoku-row:last-child .sudoku-cell,
+.sudoku-row:nth-child(9) .sudoku-cell,
 .sudoku-board > .sudoku-cell:nth-child(n + 73) {
   border-bottom: 0;
 }
@@ -206,6 +210,128 @@
 .sudoku-notes .is-picked {
   color: var(--pen);
   font-weight: 800;
+}
+
+/* Short-lived decoration over the board; components/board-effects.ts moves it. */
+.sudoku-effects {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(9, 1fr) / repeat(9, 1fr);
+  overflow: hidden;
+  pointer-events: none;
+}
+.sudoku-tile {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: #174f8c;
+  color: white;
+  font:
+    700 6.4cqw/1 "Figtree Variable",
+    sans-serif;
+}
+.sudoku-tile.is-miss {
+  background: #a3121c;
+}
+.sudoku-alarm {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.9cqw #a3121c;
+}
+.sudoku-stamp {
+  grid-area: 1 / 1 / -1 / -1;
+  place-self: center;
+  padding: 0.1em 0.3em 0.16em;
+  border-radius: 10px;
+  background: #8f1730;
+  color: white;
+  font:
+    400 min(23cqw, 120px)/1 "Caveat Brush",
+    cursive;
+  white-space: nowrap;
+}
+.sudoku-stamp.is-long {
+  font-size: min(14.5cqw, 84px);
+}
+.sudoku-piece {
+  --piece: #3f7fb5;
+  position: absolute;
+  top: -20px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--piece);
+}
+.sudoku-piece.is-light {
+  --piece: #7fb0d6;
+}
+.sudoku-piece.is-dark {
+  --piece: #1d5c9e;
+}
+[data-season="spring"] .sudoku-piece {
+  --piece: #d9476f;
+  height: calc(var(--size) * 0.8);
+  border-radius: 80% 10%;
+}
+[data-season="spring"] .sudoku-piece.is-light {
+  --piece: #ee86a3;
+}
+[data-season="spring"] .sudoku-piece.is-dark {
+  --piece: #b82a52;
+}
+[data-season="summer"] .sudoku-piece {
+  --piece: #2f7a35;
+  height: calc(var(--size) * 0.6);
+  border-radius: 90% 5%;
+}
+[data-season="summer"] .sudoku-piece.is-light {
+  --piece: #5ca045;
+}
+[data-season="summer"] .sudoku-piece.is-dark {
+  --piece: #1f5a2c;
+}
+[data-season="autumn"] .sudoku-piece {
+  --piece: #c24a12;
+  height: calc(var(--size) * 0.7);
+  border-radius: 90% 5%;
+}
+[data-season="autumn"] .sudoku-piece.is-light {
+  --piece: #dd8a16;
+}
+[data-season="autumn"] .sudoku-piece.is-dark {
+  --piece: #8f2413;
+}
+.sudoku-heart-half {
+  position: absolute;
+  display: grid;
+}
+/* Both halves share one jagged edge, so together they look whole. */
+.sudoku-heart-half.is-left {
+  clip-path: polygon(
+    -60% -60%,
+    50% -60%,
+    50% 0,
+    42% 35%,
+    58% 55%,
+    50% 100%,
+    50% 160%,
+    -60% 160%
+  );
+}
+.sudoku-heart-half.is-right {
+  clip-path: polygon(
+    50% -60%,
+    160% -60%,
+    160% 160%,
+    50% 160%,
+    50% 100%,
+    58% 55%,
+    42% 35%,
+    50% 0
+  );
 }
 
 .sudoku-tools,

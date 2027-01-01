@@ -345,7 +345,7 @@ test("the banner moves until the reader turns it off, and the choice survives a 
   page,
 }) => {
   await page.goto("/");
-  const motion = page.getByRole("switch", { name: "Banner animation" });
+  const motion = page.getByRole("switch", { name: "Animations" });
   await expect.poll(() => bannerFrames(page)).toBeGreaterThan(1);
   // The movement covers the picture only, never the rest of the page.
   const banner = await page.locator(".banner").boundingBox();
@@ -375,7 +375,7 @@ test("a device set to reduce motion starts with a still banner but may turn it o
   const page = await context.newPage();
   await page.goto("/");
   await openDisplay(page);
-  const motion = page.getByRole("switch", { name: "Banner animation" });
+  const motion = page.getByRole("switch", { name: "Animations" });
   await expect(motion).toHaveAttribute("aria-checked", "false");
   await expect(page.locator(".banner-motion")).toHaveCount(0);
   await motion.click();
