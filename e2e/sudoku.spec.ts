@@ -201,14 +201,13 @@ test("finished lines, mistakes and the last number are animated without holding 
   expect(errors).toEqual([]);
 });
 
-/** Loses a game and expects that nothing was ever drawn over the board. */
-async function loseWithoutEffects(page: Page) {
+/** Loses a game while noting whether anything is ever drawn over the board. */
+async function loseWatchingEffects(page: Page) {
   await page.goto("/games");
   const { puzzle, blanks } = today();
-  await page.evaluate(() => {
-    const layer = document.querySelector(".sudoku-effects");
-    new MutationObserver(() => layer?.setAttribute("data-used", "")).observe(
-      layer as Element,
+  await page.locator(".sudoku-effects").evaluate((layer) => {
+    new MutationObserver(() => layer.setAttribute("data-used", "")).observe(
+      layer,
       { childList: true },
     );
   });
@@ -216,26 +215,30 @@ async function loseWithoutEffects(page: Page) {
     await cell(page, index).click();
     await page.keyboard.press(String((Number(puzzle.solution[index]) % 9) + 1));
   }
-  await expect(
-    page.getByRole("heading", { name: "Out of hearts" }),
-  ).toBeFocused();
-  await expect(page.locator(".sudoku-effects")).not.toHaveAttribute(
-    "data-used",
-  );
 }
 
 test("the sudoku stays still on a device set to reduce motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await loseWithoutEffects(page);
+  await loseWatchingEffects(page);
+  await expect(
+    page.getByRole("heading", { name: "Out of hearts" }),
+  ).toBeFocused();
+  await expect(page.locator("[data-used]")).toHaveCount(0);
 });
 
 test("the Animations switch also covers the sudoku", async ({ page }) => {
   await page.goto("/editions");
-  await page.getByText("Display", { exact: true }).click();
-  await page.getByRole("switch", { name: "Animations" }).click();
-  await loseWithoutEffects(page);
+  const display = page.getByText("Display", { exact: true });
+  const motion = page.getByRole("switch", { name: "Animations" });
+  await display.click();
+  await motion.click();
+  await loseWatchingEffects(page);
+  await expect(
+    page.getByRole("heading", { name: "Out of hearts" }),
+  ).toBeFocused();
+  await expect(page.locator("[data-used]")).toHaveCount(0);
 });
 
 for (const [width, height] of [
