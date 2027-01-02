@@ -57,7 +57,8 @@ Decided with the user on 2026-12-30.
 - One puzzle a day at `/games`, the same for every reader, changing at midnight Korea time. The
   front page sidebar shows today's board below the polls, with the reader's own numbers, and links
   to the game.
-- Every day is meant to take four to six minutes; there is no easy or hard day.
+- Every day is meant to take four to six minutes; there is no easy or hard day. Puzzles became easier
+  on 2027-01-03, after the first two took a reader about 13 minutes each.
 - Readers get four hearts. A wrong number turns red at once and costs one, and undoing it does not
   give the heart back. At the fourth the game ends and the missing answers are filled in; there is no
   second try that day.
@@ -268,12 +269,13 @@ transaction: D1 bills by rows read, and pages would otherwise read every vote ev
 The server only names the Korean day; the browser builds the puzzle from it in a few milliseconds.
 The generator fills a grid, empties opposite squares in pairs, and after each pair solves the rest
 the way a person would: numbers with one place left in a box or line, squares with one number left,
-and at most one step that only rules numbers out. Finishing that way also proves there is exactly
-one solution. It stops at 29–34 printed numbers and an estimated 4:15–5:45.
+and steps that only rule numbers out. At most one step may need more than looking through a box. Finishing that way also proves there is exactly
+one solution. It stops at 36–44 printed numbers and an estimated 4:15–5:45.
 
 The estimate adds up how long each step takes to spot, less when several are on offer. Its numbers
-(`secondsToSpot` in `rating.ts`) are a judgement for a practised player, not measurements: if real
-readers finish much faster or slower, change them there.
+(`secondsToSpot` in `rating.ts`) are scaled to one reader's times on two puzzles, about 13 minutes
+each, so they are still rough: as more real times come in, change them there. Changing them also
+changes the puzzle that is out that day, so do as `alreadyOut` in `puzzle.ts` did.
 
 `momentOf` in `game.ts` decides what a move is worth showing, and `board-effects.ts` draws it with the
 browser's own animations on a click-through layer over the board. The game below is already up to

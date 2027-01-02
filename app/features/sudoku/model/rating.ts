@@ -30,12 +30,12 @@ export const peers = Array.from({ length: 81 }, (_, cell) => [
 ]);
 
 /**
- * Seconds a practised player needs to spot one particular step of each kind. With several steps on
- * offer the first is found sooner, so easy stretches go quickly and bottlenecks cost time. These are
- * estimates, not measurements: change them here if readers finish faster or slower than intended.
+ * Seconds a reader needs to spot one particular step of each kind. With several steps on offer the
+ * first is found sooner, so easy stretches go quickly and bottlenecks cost time. Scaled to one
+ * reader who took about 13 minutes for each of two puzzles; change them here as more times come in.
  */
-const secondsToSpot = { box: 13, line: 30, lastDigit: 40, elimination: 55 };
-const secondsToFill = 1.5;
+const secondsToSpot = { box: 35, line: 81, lastDigit: 108, elimination: 148 };
+const secondsToFill = 4;
 
 export interface SudokuRating {
   solution: string;
@@ -43,8 +43,6 @@ export interface SudokuRating {
   seconds: number;
   /** Steps that need more than looking for where a number still fits in a box. */
   harderSteps: number;
-  /** Steps that only rule numbers out. */
-  eliminations: number;
 }
 
 const bitCount = (mask: number) => {
@@ -77,7 +75,6 @@ export function rateSudoku(givens: string): SudokuRating | null {
 
   let seconds = 0;
   let harderSteps = 0;
-  let eliminations = 0;
   while (blanks) {
     // The easiest way to see each cell that can be filled now.
     const steps = new Map<number, { digit: number; cost: number }>();
@@ -122,10 +119,9 @@ export function rateSudoku(givens: string): SudokuRating | null {
       if (!eliminate(open)) return null;
       seconds += secondsToSpot.elimination;
       harderSteps++;
-      eliminations++;
     }
   }
-  return { solution: values.join(""), seconds, harderSteps, eliminations };
+  return { solution: values.join(""), seconds, harderSteps };
 }
 
 /** Rules numbers out with one box–line overlap or one pair. False when neither applies. */

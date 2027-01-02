@@ -41,6 +41,12 @@ function countSolutions(cells: number[], limit = 2): number {
   return found;
 }
 
+/** The puzzles of January 1 and 2, 2027. A reader needed about 13 minutes for each. */
+const timed = [
+  "106000700079080100040070960094500000650802079000006450038050090002060540005000801",
+  "042001030053602000100040000006004002900070005500900100000020003000407690060500420",
+];
+
 const days = Array.from({ length: 120 }, (_, index) =>
   new Date(Date.UTC(2027, 0, 1 + index * 7)).toISOString().slice(0, 10),
 );
@@ -64,6 +70,15 @@ describe("the daily sudoku", () => {
     );
   });
 
+  it("leaves alone the puzzle that was out when they became easier", () => {
+    expect(dailySudoku("2027-01-02")).toEqual({
+      day: "2027-01-02",
+      givens: timed[1],
+      solution:
+        "642781539753692814189345276376154982914278365528963147491826753235417698867539421",
+    });
+  });
+
   it("has exactly one solution, and it is the stored one", () => {
     for (const { givens, solution } of puzzles) {
       expect(givens).toMatch(/^[0-9]{81}$/);
@@ -82,14 +97,23 @@ describe("the daily sudoku", () => {
       const rating = rateSudoku(givens);
       expect(rating?.seconds).toBeGreaterThanOrEqual(240);
       expect(rating?.seconds).toBeLessThanOrEqual(360);
+      expect(rating?.harderSteps).toBeLessThanOrEqual(1);
       const printed = givens.replaceAll("0", "").length;
-      expect(printed).toBeGreaterThanOrEqual(29);
-      expect(printed).toBeLessThanOrEqual(34);
+      expect(printed).toBeGreaterThanOrEqual(36);
+      expect(printed).toBeLessThanOrEqual(44);
     }
   });
 });
 
 describe("rating a puzzle", () => {
+  it("agrees with how long a real reader took", () => {
+    for (const givens of timed) {
+      const seconds = rateSudoku(givens)?.seconds;
+      expect(seconds).toBeGreaterThanOrEqual(12 * 60);
+      expect(seconds).toBeLessThanOrEqual(14 * 60);
+    }
+  });
+
   it("rejects a grid that cannot be solved by reasoning", () => {
     expect(rateSudoku("0".repeat(81))).toBeNull();
   });

@@ -12,17 +12,29 @@ export interface SudokuPuzzle {
 const shortest = 4.25 * 60;
 const longest = 5.75 * 60;
 /** Printed numbers, so no day looks much fuller or emptier than another. */
-const fewestGivens = 29;
-const mostGivens = 34;
-/** Room for thought without needing a page of pencil notes. */
-const minHarderSteps = 3;
-const maxEliminations = 1;
+const fewestGivens = 36;
+const mostGivens = 44;
+/** Hard steps are where readers get stuck, so looking box by box is nearly always enough. */
+const maxHarderSteps = 1;
+
+/**
+ * Puzzles became easier on this day. It keeps the one already out, so nobody lost their progress.
+ * Once the day has passed this can go, with its test.
+ */
+const alreadyOut: SudokuPuzzle = {
+  day: "2027-01-02",
+  givens:
+    "042001030053602000100040000006004002900070005500900100000020003000407690060500420",
+  solution:
+    "642781539753692814189345276376154982914278365528963147491826753235417698867539421",
+};
 
 /**
  * Builds the day's puzzle. The day is the only input, so every browser makes the same one: any
  * change to this file or to the rating changes the puzzles, including today's.
  */
 export function dailySudoku(day: string): SudokuPuzzle {
+  if (day === alreadyOut.day) return { ...alreadyOut };
   const random = seededRandom(day);
   for (;;) {
     const givens = removeNumbers(filledGrid(random), random);
@@ -44,15 +56,11 @@ function removeNumbers(solution: number[], random: () => number) {
     if (
       !rating ||
       rating.seconds > longest ||
-      rating.eliminations > maxEliminations
+      rating.harderSteps > maxHarderSteps
     ) {
       cells[cell] = solution[cell];
       cells[opposite] = solution[opposite];
-    } else if (
-      printed <= mostGivens &&
-      rating.seconds >= shortest &&
-      rating.harderSteps >= minHarderSteps
-    ) {
+    } else if (printed <= mostGivens && rating.seconds >= shortest) {
       return { givens: cells.join(""), solution: solution.join("") };
     }
   }
